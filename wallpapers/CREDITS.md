@@ -24,13 +24,13 @@
 - `coucou-nuit-plis`: the folds of Plis under a cold light, blue then
   violet, a pair made by the same `coucou/make.py`, also the ground of
   Firefox's new tab. Same licence.
-- `ink/ink-<theme>-<picture>`: one set per shell theme, drawn in its
+- `ink/<picture>-<theme>-ink`: one set per shell theme, drawn in its
   colours by `coucou/ink.py` at 5120x3200 and encoded to lossless JPEG XL:
-  Collines, Pastilles, Coucou, Rayons, and three suns (Soleil, Soleil
-  collines, Soleil points) whose ring sizes and placement follow GNOME's
-  Dithered Sun; no pixel of it is reused. coucou-shell's own, same licence
+  Collines, Pastilles, Coucou, Rayons, and Soleil, whose ring sizes and
+  placement follow GNOME's Dithered Sun; no pixel of it is reused. coucou-shell's own, same licence
   as the coucou sets.
-- A file named `<name>-dark.<ext>` next to `<name>.<ext>` makes a pair:
+- A file named `<name>-dark.<ext>` next to `<name>.<ext>` or
+  `<name>-light.<ext>` makes a pair:
   Prisme shows it as one wallpaper, and the desktop shows the half that
   matches light or dark mode. The GNOME, coucou and Ink sets are all pairs.
 - Nothing else lives here, on purpose. Keeping only the GNOME set and

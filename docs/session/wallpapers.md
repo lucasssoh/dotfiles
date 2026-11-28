@@ -6,16 +6,33 @@ coucou-shell comes with its own wallpapers and GNOME's, each in a light and a da
 |---|---|
 | coucou Aube | Plis, Relief and Soie |
 | coucou Nuit | Plis under a cold light |
-| Ink | Seven per [Ink theme](theme.md), in its colours |
+| Ink | Five per [Ink theme](theme.md), in its colours |
 | GNOME | GNOME's default designs |
 
 Credits and licences are in [`wallpapers/CREDITS.md`](../../wallpapers/CREDITS.md).
 
 ## Ink wallpapers
 
-Each Ink theme has seven, drawn in its colours with the cartoon look's outlines and shadows: Collines, Pastilles, Coucou, Rayons, and three suns after GNOME's Dithered Sun (Soleil, Soleil collines, Soleil points).
+Each Ink theme has five, drawn in its colours with the cartoon look's outlines and shadows: Collines, Pastilles, Coucou, Rayons, and Soleil, a sun after GNOME's Dithered Sun.
 
-In Prisme, a theme's band starts with its own. Glass leaves them out.
+### A wallpaper for a theme
+
+Prisme reads a wallpaper's name from the end:
+
+```
+<name>-<palette>-<look>-<light|dark>.<ext>
+```
+
+`<palette>` is a theme file's name, `everforest` for `everforest.json`. `<look>` and `-light` or `-dark` can be left out.
+
+| Name | Bands |
+|---|---|
+| `collines-everforest-ink-dark.jxl` | Ink · Everforest |
+| `forest-everforest-dark.jpg` | Ink · Everforest and Glass |
+| `forest-everforest-glass-dark.jpg` | Glass |
+| `forest-dark.jpg` | Glass |
+
+Rename any of your wallpapers this way to put it under a theme. A theme with no wallpaper has no band.
 
 For a theme of your own, draw them into a folder listed in `wallpapers-extra.conf` (see below):
 
@@ -41,7 +58,7 @@ To make Prisme show another folder altogether, write its path in [`prisme/wallpa
 
 ## Light and dark pairs
 
-Name the dark version after the light one, with `-dark`: `dunes.jpg` and `dunes-dark.jpg`. The extensions can differ.
+Name the dark version after the light one, with `-dark`: `dunes.jpg` and `dunes-dark.jpg`, or `dunes-light.jpg` and `dunes-dark.jpg`. The extensions can differ.
 
 A pair is one card in Prisme. The desktop shows the version that matches light or dark mode, and switches with it.
 

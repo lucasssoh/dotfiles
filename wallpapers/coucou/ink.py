@@ -8,22 +8,22 @@ that follows the desktop's light/dark mode.
                                      [--theme-dir DIR] [--themes nord,gruvbox]
                                      [--only collines,soleil] [--format jxl|png] [--jobs N]
 
-Seven pictures per theme, `ink-<theme>-<picture>[-dark].jxl`:
+Five pictures per theme, `<picture>-<theme>-ink-<light|dark>.jxl`: Prisme
+reads the name from the end, and `-<theme>-ink` files it under that theme
+alone.
 
-    collines         inked hills in steps of the accent, a sun, two clouds, the bird
-    pastilles        the shell's tiles, pills and toggles as stickers
-    coucou           the Coucou bird on halftone dots
-    rayons           a comic-book sunburst
-    soleil           after GNOME's Dithered Sun: rings of the theme's colours,
-                     stepped by ordered dithering
-    soleil-collines  that sun behind the inked hills
-    soleil-points    the same rings in comic-print dots
+    collines   inked hills in steps of the accent, a sun, two clouds, the bird
+    pastilles  the shell's tiles, pills and toggles as stickers
+    coucou     the Coucou bird on halftone dots
+    rayons     a comic-book sunburst
+    soleil     after GNOME's Dithered Sun: rings of the theme's colours,
+               stepped by ordered dithering
 
 The colours come from config/hyprland/hypr/themes/*.json: add a theme,
 run this, and it has its set. `--theme-dir ~/.config/hypr/themes` draws
 your own themes' instead, best with `--out` pointing at a folder listed in
 prisme/wallpapers-extra.conf. Only the theme's colours are painted, a few
-mixed from two of them; the dithered suns never blend two rings.
+mixed from two of them; the dithered sun never blends two rings.
 
 Deterministic. Every length is relative to the image height. Rendered at
 5120x3200 by default and fitted down to each screen like the other
@@ -50,7 +50,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 THEMES = os.path.join(REPO, 'config', 'hyprland', 'hypr', 'themes')
-PICTURES = ['collines', 'pastilles', 'coucou', 'rayons', 'soleil', 'soleil-collines', 'soleil-points']
+PICTURES = ['collines', 'pastilles', 'coucou', 'rayons', 'soleil']
 WHITE = (1.0, 1.0, 1.0)
 
 
@@ -479,38 +479,8 @@ def soleil(cr, w, h, P, theme):
     paint_image(cr, soleil_image(w, h, P, theme))
 
 
-def soleil_collines(cr, w, h, P, theme):
-    """The dithered sun as a sky, behind three inked hills: the print in
-    the distance, the ink up front."""
-    paint_image(cr, soleil_image(w, h, P, theme))
-    ink = Ink(cr, w, h, P)
-    for n, fold in enumerate(FOLDS[1:]):
-        ink.shape(hill(w, h, fold, lift=0.04), mix(P['active-fill'], P['panel'], (0.55, 0.28, 0.0)[n]))
-
-
-def soleil_points(cr, w, h, P, theme):
-    """The same rings in comic-print dots: each cell takes the inner ring's
-    colour, with a dot of the next one that grows until the cells merge."""
-    cell = sun_cell(h) * 2
-    stops = rings(P, theme)
-    cols = [c for _, c in stops]
-    i, f, gw, gh = sun_field(w, h, cell, stops)
-    for gy in range(gh):
-        for gx in range(gw):
-            cr.set_source_rgb(*cols[i[gy, gx]])
-            cr.rectangle(gx * cell, gy * cell, cell, cell)
-            cr.fill()
-    for gy in range(gh):
-        for gx in range(gw):
-            ff = float(f[gy, gx])
-            if ff > 0.02:
-                cr.set_source_rgb(*cols[min(len(cols) - 1, i[gy, gx] + 1)])
-                cr.arc((gx + 0.5) * cell, (gy + 0.5) * cell, cell * 0.5 * math.sqrt(ff) * 1.42, 0, 2 * math.pi)
-                cr.fill()
-
-
 DRAW = {'collines': collines, 'pastilles': pastilles, 'coucou': coucou, 'rayons': rayons,
-        'soleil': soleil, 'soleil-collines': soleil_collines, 'soleil-points': soleil_points}
+        'soleil': soleil}
 
 
 # ── files ───────────────────────────────────────────────────────────────
@@ -563,7 +533,7 @@ def main():
         theme = json.load(open(f))
         for picture in pictures:
             for mode in ('light', 'dark'):
-                name = f'ink-{tid}-{picture}' + ('-dark' if mode == 'dark' else '')
+                name = f'{picture}-{tid}-ink-{mode}'
                 jobs.append((os.path.join(args.out, f'{name}.{args.format}'), theme, mode, picture, w, h, args.format))
     with Pool(args.jobs) as pool:
         for path in pool.imap_unordered(job, jobs):
