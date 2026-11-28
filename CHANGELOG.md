@@ -2,6 +2,14 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). Major releases also get a code name, minor ones their date; patch releases have neither. On the stable channel, `cc-pkg-mng upgrade` moves you from one release to the next.
 
+## Unreleased
+
+### Added
+- **Wallpapers:** `<name>-light` pairs with `<name>-dark`, as a plain `<name>` does.
+
+### Changed
+- **Prisme:** a wallpaper goes in a theme's band by its name, `<name>-<theme>-ink-<light|dark>`, no longer by its colours. `<name>-<theme>` goes in that band and in Glass; any other wallpaper is in Glass only. A theme with no wallpaper has no band.
+
 ## 3.0.0 « Ink »
 
 **To upgrade:** run `sudo dnf upgrade cc-pkg-mng` first, then `cc-pkg-mng upgrade`.

@@ -18,16 +18,13 @@ pub struct Colors {
     pub highlight: String,
     pub success: String,
     pub info: String,
-    pub warning: String,
     pub danger: String,
-    pub extra: Vec<String>,
 }
 
 #[derive(Clone, Debug)]
 pub struct Theme {
     pub id: String,
     pub name: String,
-    pub folder: Option<String>,
     pub dark: Colors,
     pub light: Colors,
 }
@@ -51,7 +48,8 @@ fn colors(mode: &Value) -> Option<Colors> {
         let v = mode.get(group)?.get(key)?.as_str()?;
         is_hex(v).then(|| v.to_lowercase())
     };
-    let opt = |group: &str, key: &str| get(group, key);
+    // Required of a theme, though nothing here draws with it.
+    get("accents", "warning")?;
     Some(Colors {
         panel: get("surfaces", "panel")?,
         card: get("surfaces", "card")?,
@@ -61,9 +59,7 @@ fn colors(mode: &Value) -> Option<Colors> {
         highlight: get("accents", "highlight")?,
         success: get("accents", "success")?,
         info: get("accents", "info")?,
-        warning: get("accents", "warning")?,
         danger: get("accents", "danger")?,
-        extra: ["blue", "magenta", "cyan"].iter().filter_map(|k| opt("accents", k)).collect(),
     })
 }
 
@@ -76,7 +72,6 @@ fn parse(id: &str, text: &str) -> Option<Theme> {
     Some(Theme {
         id: id.to_string(),
         name: v.get("name").and_then(Value::as_str).unwrap_or(id).to_string(),
-        folder: v.get("folder").and_then(Value::as_str).filter(|f| is_hex(f)).map(str::to_lowercase),
         dark: colors(modes.get("dark")?)?,
         light: colors(modes.get("light")?)?,
     })
@@ -161,6 +156,36 @@ pub fn mix(a: &str, b: &str, t: f64) -> String {
     format!("#{:02x}{:02x}{:02x}", m(x.0, y.0), m(x.1, y.1), m(x.2, y.2))
 }
 
+/// Where a wallpaper goes, read from the end of its name:
+/// `<name>-<palette>-<look>-<light|dark>.<ext>`, e.g.
+/// `collines-everforest-ink-dark.jxl`. The palette is a theme id, the
+/// longest one winning (a `catppuccin-latte` is not taken for `latte`);
+/// the look, `ink` or `glass`, and the mode can be left out. Returns
+/// whether Glass has it, and the Ink theme it is filed under:
+/// `-nord-ink` is Ink · Nord's alone, `-nord` goes with both looks, and
+/// `-nord-glass` or no palette is Glass's alone.
+pub fn filing(name: &str, themes: &[Theme]) -> (bool, Option<usize>) {
+    let stem = name.rsplit_once('.').map_or(name, |(s, _)| s);
+    let stem = stem.strip_suffix("-light").or_else(|| stem.strip_suffix("-dark")).unwrap_or(stem);
+    let (stem, look) = match stem.rsplit_once('-') {
+        Some((rest, l)) if l.eq_ignore_ascii_case("ink") || l.eq_ignore_ascii_case("glass") => {
+            (rest, Some(l.to_ascii_lowercase()))
+        }
+        _ => (stem, None),
+    };
+    let palette = themes
+        .iter()
+        .enumerate()
+        .filter(|(_, t)| stem.strip_suffix(t.id.as_str()).is_some_and(|r| r.len() > 1 && r.ends_with('-')))
+        .max_by_key(|(_, t)| t.id.len())
+        .map(|(i, _)| i);
+    match (palette, look.as_deref()) {
+        (Some(p), Some("ink")) => (false, Some(p)),
+        (Some(p), None) => (true, Some(p)),
+        _ => (true, None),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -175,12 +200,34 @@ mod tests {
                     "text":{"primary":"#000000","secondary":"#333333","muted":"#666666","on-accent":"#ffffff"},
                     "accents":{"active":"#ff0000","highlight":"#00ff00","success":"#0000ff","info":"#00ffff","warning":"#ffff00","danger":"#ff00ff"}}}}"##).unwrap();
         assert_eq!(t.name, "X");
-        assert_eq!(t.dark.extra, vec!["#aa00aa"]);
+        assert_eq!(t.dark.accent, "#ff0000");
         assert!(parse("x", r#"{"schema":"other"}"#).is_none());
     }
 
     #[test]
     fn mixes() {
         assert_eq!(mix("#000000", "#ffffff", 0.5), "#808080");
+    }
+
+    fn theme(id: &str) -> Theme {
+        let c = Colors::default();
+        Theme { id: id.into(), name: id.into(), dark: c.clone(), light: c }
+    }
+
+    #[test]
+    fn a_wallpaper_is_filed_by_the_end_of_its_name() {
+        let ts = [theme("latte"), theme("catppuccin-latte"), theme("nord")];
+        let f = |n: &str| filing(n, &ts);
+        assert_eq!(f("soleil-catppuccin-latte-ink-light.jxl"), (false, Some(1)));
+        assert_eq!(f("soleil-catppuccin-latte-ink-dark.jxl"), (false, Some(1)));
+        assert_eq!(f("cafe-au-lait-latte-Ink.png"), (false, Some(0)));
+        // No look: both.
+        assert_eq!(f("fjord-nord-dark.jpg"), (true, Some(2)));
+        assert_eq!(f("fjord-nord.jpg"), (true, Some(2)));
+        // Glass, no name, or no known palette: Glass alone.
+        assert_eq!(f("fjord-nord-glass-light.jxl"), (true, None));
+        assert_eq!(f("nord-ink-light.jxl"), (true, None));
+        assert_eq!(f("fjord-nordic-ink-light.jxl"), (true, None));
+        assert_eq!(f("coucou-aube-plis-dark.jxl"), (true, None));
     }
 }

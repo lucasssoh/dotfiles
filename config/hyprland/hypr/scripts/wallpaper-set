@@ -14,8 +14,8 @@
 # flat cache (~/.cache/filtered_wallpapers/NAME, written by playlists before
 # the cache was split per resolution) is mapped back to NAME.
 #
-# A light/dark pair is NAME.ext beside NAME-dark.ext (the extensions may
-# differ). Either file of a pair stands for the pair: the one put on screen
+# A light/dark pair is NAME.ext or NAME-light.ext beside NAME-dark.ext (the
+# extensions may differ). Either file of a pair stands for the pair: the one put on screen
 # is the one matching the desktop's colour scheme (org.gnome.desktop.
 # interface color-scheme, prefer-dark meaning dark). A file without its
 # partner is used as it is, in both modes.
@@ -62,8 +62,9 @@ image_named() {
 
 # The pair's light and dark files, then the one the colour scheme asks for.
 dir="${source%/*}" stem="${name%.*}"
-base="${stem%-dark}"
-if light="$(image_named "$dir" "$base")" && dark="$(image_named "$dir" "$base-dark")"; then
+base="${stem%-dark}" base="${base%-light}"
+if light="$(image_named "$dir" "$base" || image_named "$dir" "$base-light")" \
+    && dark="$(image_named "$dir" "$base-dark")"; then
     if gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | grep -q prefer-dark; then
         source="$dark"
     else

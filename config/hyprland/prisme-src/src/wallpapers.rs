@@ -64,11 +64,12 @@ impl Wallpaper {
         self.dark.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned())
     }
 
-    /// Readable name for the caption: extension stripped, dashes and
-    /// underscores as spaces, first letter capitalised. E.g.
+    /// Readable name for the caption: extension and a `-light` stripped,
+    /// dashes and underscores as spaces, first letter capitalised. E.g.
     /// "coucou-aube-plis.jxl" -> "Coucou aube plis".
     pub fn display_name(&self) -> String {
-        let spaced = stem(&self.name).replace(['-', '_'], " ");
+        let s = stem(&self.name);
+        let spaced = s.strip_suffix("-light").unwrap_or(s).replace(['-', '_'], " ");
         let mut chars = spaced.chars();
         match chars.next() {
             Some(first) => first.to_uppercase().chain(chars).collect(),
@@ -96,9 +97,10 @@ fn stem(name: &str) -> &str {
 
 /// Lists a directory's wallpapers, sorted by name -- same sort as
 /// `for img in "$SRC_DIR"/*` in set_wallpaper.sh (alphabetical shell glob
-/// order). NAME.ext and NAME-dark.ext (any of the known extensions) make one
-/// entry, the light file carrying the dark one; a NAME-dark.ext alone stays
-/// an entry of its own. Same rule as wallpaper-set.
+/// order). NAME.ext or NAME-light.ext, and NAME-dark.ext (any of the known
+/// extensions) make one entry, the light file carrying the dark one; a
+/// NAME-dark.ext alone stays an entry of its own. Same rule as
+/// wallpaper-set.
 pub fn scan(dir: &Path) -> Vec<Wallpaper> {
     let mut entries: Vec<Wallpaper> = match std::fs::read_dir(dir) {
         Ok(read_dir) => read_dir
@@ -127,7 +129,7 @@ pub fn scan(dir: &Path) -> Vec<Wallpaper> {
         let Some(base) = stem(&entries[i].name).strip_suffix("-dark") else {
             continue;
         };
-        if let Some(&light) = by_stem.get(base) {
+        if let Some(&light) = by_stem.get(base).or_else(|| by_stem.get(&format!("{base}-light"))) {
             if entries[light].dark.is_none() {
                 entries[light].dark = Some(entries[i].path.clone());
                 paired[i] = true;
@@ -157,11 +159,22 @@ mod tests {
 
     #[test]
     fn pairs_by_name() {
-        let got = names(&["fold.jxl", "fold-dark.jxl", "road.jpg", "nuit-dark.jpg", "morph.jpg", "morph-dark.png", "notes.txt"]);
+        let got = names(&[
+            "fold.jxl",
+            "fold-dark.jxl",
+            "road.jpg",
+            "nuit-dark.jpg",
+            "morph.jpg",
+            "morph-dark.png",
+            "notes.txt",
+            "hill-nord-ink-light.jxl",
+            "hill-nord-ink-dark.jxl",
+        ]);
         assert_eq!(
             got,
             vec![
                 ("fold.jxl".into(), Some("fold-dark.jxl".into())),
+                ("hill-nord-ink-light.jxl".into(), Some("hill-nord-ink-dark.jxl".into())),
                 ("morph.jpg".into(), Some("morph-dark.png".into())),
                 ("nuit-dark.jpg".into(), None),
                 ("road.jpg".into(), None),

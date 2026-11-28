@@ -12,7 +12,6 @@ mod card;
 mod carousel;
 mod illus;
 mod keymap;
-mod palette;
 mod preview;
 mod roll;
 mod theme;
@@ -168,9 +167,6 @@ struct Ui {
     bands: RefCell<Vec<Band>>,
     band_i: Cell<usize>,
     initial_band: usize,
-    /// Per theme, the wallpapers that suit it (palette.rs); None until
-    /// the colours are read.
-    matches: RefCell<Option<Vec<Vec<usize>>>>,
     roll: roll::Roll,
     titles: Vec<BandTitle>,
     swatch_dark: Rc<Cell<bool>>,
@@ -289,11 +285,7 @@ impl Ui {
         let total = self.carousel.slots();
         if total > 0 {
             let at = self.carousel.slot_of(self.focus.get()).map(|s| s + 1).unwrap_or(1);
-            let tag = match (self.matches.borrow().is_some(), self.band_theme()) {
-                (true, Some(t)) => format!(" · matching Ink · {}", glib::markup_escape_text(&t.name)),
-                _ => String::new(),
-            };
-            self.position.set_markup(&format!("<span foreground=\"{ink}\">{at}</span> / {total}{tag}"));
+            self.position.set_markup(&format!("<span foreground=\"{ink}\">{at}</span> / {total}"));
         }
         let dynamic = self.mode.get() == Mode::Dynamic;
         self.picked.set_visible(dynamic);
@@ -530,41 +522,6 @@ impl Ui {
         self.apply_look();
     }
 
-    /// The colours are read: each Ink band keeps its theme's wallpapers,
-    /// best first. The band Prisme opened on keeps the wallpaper in use.
-    fn set_matches(&self, m: Vec<Vec<usize>>, keep: Option<usize>) {
-        {
-            let mut bands = self.bands.borrow_mut();
-            for (k, band) in bands.iter_mut().enumerate() {
-                let Some(t) = band.theme else {
-                    continue;
-                };
-                let mut order = m.get(t).cloned().unwrap_or_default();
-                if order.is_empty() {
-                    continue;
-                }
-                if k == self.initial_band {
-                    if let Some(w) = keep.filter(|w| !order.contains(w)) {
-                        order.insert(0, w);
-                    }
-                }
-                if !order.contains(&band.focus) {
-                    band.focus = order[0];
-                }
-                band.order = order;
-            }
-        }
-        *self.matches.borrow_mut() = Some(m);
-        let (order, focus) = {
-            let bands = self.bands.borrow();
-            let b = &bands[self.band_i.get()];
-            (b.order.clone(), if b.order.contains(&self.focus.get()) { self.focus.get() } else { b.focus })
-        };
-        self.carousel.set_order(order, focus);
-        self.roll.queue_draw();
-        self.refresh_bottom();
-    }
-
     /// For the stack (roll.rs): the cards of the band `delta` from the
     /// middle, around the one it was left on.
     fn band_slots(&self, delta: i64) -> Vec<roll::Slot> {
@@ -733,6 +690,17 @@ fn build_ui(app: &Application) {
         let coucou = all_themes.remove(k);
         all_themes.insert(0, coucou);
     }
+    // A theme's band holds the wallpapers named after it (themes::filing);
+    // a theme with none has no band.
+    let source_dir = wallpapers::originals_dir();
+    let walls = wallpapers::scan(&source_dir);
+    let filed: Vec<Option<usize>> = walls.iter().map(|w| themes::filing(&w.name, &all_themes).1).collect();
+    let mut k = 0;
+    all_themes.retain(|_| {
+        k += 1;
+        filed.contains(&Some(k - 1))
+    });
+    let filed: Vec<(bool, Option<usize>)> = walls.iter().map(|w| themes::filing(&w.name, &all_themes)).collect();
     let (ink, current_theme) = themes::selection();
     let initial_band = if ink {
         current_theme.and_then(|id| all_themes.iter().position(|t| t.id == id)).map(|t| t + 1).unwrap_or(0)
@@ -785,20 +753,24 @@ fn build_ui(app: &Application) {
     bar.set_center_widget(Some(&hint));
     bar.set_end_widget(Some(&picked));
 
-    let source_dir = wallpapers::originals_dir();
-    let walls = wallpapers::scan(&source_dir);
     let cards: Vec<card::Card> = walls.iter().map(|w| card::Card::new(w.clone())).collect();
     let carousel = carousel::Carousel::new(cards);
     let roll = roll::Roll::new(&carousel, titles.iter().map(|t| t.root.clone().upcast()).collect());
     roll.set_current(initial_band, false);
-    let all: Vec<usize> = (0..walls.len()).collect();
-    // The Ink sets are drawn for their theme: Glass leaves them out.
-    let glass: Vec<usize> = all.iter().copied().filter(|&i| !palette::is_ink(&walls[i].name)).collect();
-    let glass = if glass.is_empty() { all.clone() } else { glass };
-    let bands: Vec<Band> = std::iter::once(None)
+    // Glass, the only look that goes with anything, takes every wallpaper
+    // not filed under Ink alone.
+    let mut bands: Vec<Band> = std::iter::once(None)
         .chain((0..all_themes.len()).map(Some))
-        .map(|theme| Band { theme, order: if theme.is_none() { glass.clone() } else { all.clone() }, focus: 0 })
+        .map(|theme| {
+            let order: Vec<usize> = (0..walls.len())
+                .filter(|&i| if theme.is_none() { filed[i].0 } else { filed[i].1 == theme })
+                .collect();
+            Band { theme, focus: order.first().copied().unwrap_or(0), order }
+        })
         .collect();
+    if bands[0].order.is_empty() {
+        bands[0].order = (0..walls.len()).collect();
+    }
 
     overlay.add_overlay(&roll);
     // Above the carousel, which takes the wheel over the whole window: the
@@ -835,7 +807,6 @@ fn build_ui(app: &Application) {
         bands: RefCell::new(bands),
         band_i: Cell::new(initial_band),
         initial_band,
-        matches: RefCell::new(None),
         roll: roll.clone(),
         titles,
         swatch_dark,
@@ -853,27 +824,6 @@ fn build_ui(app: &Application) {
         roll.connect_clicked(move |d| {
             if let Some(ui) = weak.upgrade() {
                 ui.set_band(ui.band_i.get() as i64 + d);
-            }
-        });
-    }
-
-    // Each wallpaper's colours, read off the GTK thread (palette.rs); the
-    // filter applies once they are in.
-    {
-        let (tx, rx) = async_channel::bounded(1);
-        let walls = walls.clone();
-        std::thread::spawn(move || {
-            let _ = tx.send_blocking(palette::compute(&walls));
-        });
-        let weak = Rc::downgrade(&ui);
-        glib::MainContext::default().spawn_local(async move {
-            if let Ok(palettes) = rx.recv().await {
-                if let Some(ui) = weak.upgrade() {
-                    let names: Vec<String> = ui.walls.iter().map(|w| w.name.clone()).collect();
-                    let m = palette::matches(&palettes, &names, &ui.themes);
-                    let keep = apply::last_static().and_then(|name| ui.walls.iter().position(|w| w.answers_to(&name)));
-                    ui.set_matches(m, keep);
-                }
             }
         });
     }
@@ -950,15 +900,15 @@ fn build_ui(app: &Application) {
     let initial_index = apply::last_static().and_then(|name| walls.iter().position(|w| w.answers_to(&name)));
     if let Some(index) = initial_index {
         carousel.set_focus_index(index);
-        for band in ui.bands.borrow_mut().iter_mut() {
-            // An Ink wallpaper in use stays in the Glass band it opens on.
-            if !band.order.contains(&index) {
-                band.order.insert(0, index);
-            }
-            band.focus = index;
+        // The wallpaper in use opens its band, even filed elsewhere.
+        let mut bands = ui.bands.borrow_mut();
+        let band = &mut bands[initial_band];
+        if !band.order.contains(&index) {
+            band.order.insert(0, index);
         }
+        band.focus = index;
     }
-    ui.focus.set(initial_index.unwrap_or(0));
+    ui.focus.set(initial_index.unwrap_or(ui.bands.borrow()[initial_band].focus));
     {
         let bands = ui.bands.borrow();
         let b = &bands[initial_band];

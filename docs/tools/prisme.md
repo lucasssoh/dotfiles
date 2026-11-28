@@ -25,7 +25,7 @@ To change them, edit `~/.config/prisme/keymap.conf`: one line per action, severa
 
 ## Bands
 
-Glass has every wallpaper except the [Ink ones](../session/wallpapers.md#ink-wallpapers). An Ink theme's band starts with its own Ink wallpapers, then the others whose colours suit it, best first. Each band stays on the wallpaper you left it on.
+An Ink theme's band holds the wallpapers [named after it](../session/wallpapers.md#a-wallpaper-for-a-theme), Glass all the others and those named for any look. Each band stays on the wallpaper you left it on.
 
 ## Light and dark pairs
 
