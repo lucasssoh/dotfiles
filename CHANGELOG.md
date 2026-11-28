@@ -14,6 +14,9 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 ### Removed
 - **Wallpapers:** Soleil collines and Soleil points, two of the three suns of each Ink theme.
 
+### Fixed
+- **Glass:** WezTerm and Neovim keep their own coucou colours, instead of those of the last Ink theme picked.
+
 ## 3.0.0 « Ink »
 
 **To upgrade:** run `sudo dnf upgrade cc-pkg-mng` first, then `cc-pkg-mng upgrade`.

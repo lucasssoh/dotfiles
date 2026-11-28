@@ -10,7 +10,8 @@ theme or the look changes. `sync` writes under $XDG_STATE_HOME/coucou-shell/them
 both modes in each case, and leaves a file alone when its content is the
 same, so nothing reloads without a real change:
 
-    wezterm-theme.lua, nvim-palette.lua   always, from the theme
+    wezterm-theme.lua, nvim-palette.lua   WezTerm and Neovim, in Ink; nil in
+                                          glass, for their own coucou colours
     gtk-ink-dark.css, gtk-ink-light.css   Nemo and GTK3 dialogs, in Ink;
                                           a comment in glass
     swayimg-theme.lua                     swayimg, in Ink; nil in glass
@@ -330,12 +331,12 @@ def sync():
         return 1
     modes = theme["modes"]
     header = "-- Written by shell-theme.py sync from the selected shell theme.\nreturn "
-    write_atomic(STATE / "wezterm-theme.lua",
-                 header + lua({m: wezterm_mode(modes[m]) for m in ("dark", "light")}) + "\n")
-    write_atomic(STATE / "nvim-palette.lua",
-                 header + lua({m: nvim_palette(modes[m]) for m in ("dark", "light")}) + "\n")
-
     ink = style == "cartoon"
+    write_atomic(STATE / "wezterm-theme.lua",
+                 header + (lua({m: wezterm_mode(modes[m]) for m in ("dark", "light")}) if ink else "nil") + "\n")
+    write_atomic(STATE / "nvim-palette.lua",
+                 header + (lua({m: nvim_palette(modes[m]) for m in ("dark", "light")}) if ink else "nil") + "\n")
+
     try:
         template = INK_CSS.read_text(encoding="utf-8") if ink else ""
     except OSError:

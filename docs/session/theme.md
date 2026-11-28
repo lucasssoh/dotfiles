@@ -89,7 +89,7 @@ Four keys are optional:
 
 ## WezTerm and Neovim
 
-They take the selected theme's colours, light or dark, and follow when it changes. In Neovim, the `coucou` colorscheme takes the whole palette; any other colorscheme keeps its colours on the theme's background, except with `--bg=transparent`.
+In Ink, they take the selected theme's colours, light or dark, and follow when it changes. In Glass, they keep their own coucou colours. In Neovim, the `coucou` colorscheme takes the whole palette; any other colorscheme keeps its colours on the theme's background, except with `--bg=transparent`.
 
 ## Nautilus and the viewers
 
