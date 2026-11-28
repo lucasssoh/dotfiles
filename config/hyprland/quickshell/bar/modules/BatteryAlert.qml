@@ -101,7 +101,7 @@ Item {
 
     width: 300
     height: content.implicitHeight + 40
-    readonly property real radius: 26
+    readonly property real radius: IslandStyle.round(26)
 
     opacity: BatteryAlertState.alertVisible ? 1 : 0
     scale: BatteryAlertState.alertVisible ? 1 : 0.9

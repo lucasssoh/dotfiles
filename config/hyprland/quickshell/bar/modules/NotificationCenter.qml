@@ -868,7 +868,7 @@ Item {
                     anchors.verticalCenterOffset: 2
                     width: 22
                     height: 22
-                    radius: ShellTheme.cartoon ? 10 : 7
+                    radius: IslandStyle.round(ShellTheme.cartoon ? 10 : 7)
                     color: ShellTheme.cartoon ? ShellTheme.info : DrawerTheme.cardRaised
                     border.width: DrawerTheme.edgeWidth()
                     border.color: DrawerTheme.edgeColour()

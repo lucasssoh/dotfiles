@@ -71,6 +71,7 @@ Both zone shapes are honoured in `solid` too: the side shapes are drawn over the
 | Concave corners under the bar, [screen corners](index.md#screen-corners) away from the bar | `radius` + `gap` | 43 |
 | Tiles in the drawers | `radius` − 8 | 28 |
 | A notch's curves, screen corners on the bar's side | Half the bar's height | 15.5 |
+| Everything else: cards, buttons, fields, notifications, the password prompt, [Prisme](../tools/prisme.md) | Its own, scaled by `radius` / 36 | Its own |
 
 With `none`, every corner in that table is square. Saving `bar.json` applies the window rounding and the gaps in Hyprland at once. Small shapes clamp their radius to half their height.
 

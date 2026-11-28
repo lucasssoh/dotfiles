@@ -105,7 +105,7 @@ Item {
         anchors.rightMargin: 0
         anchors.topMargin: ShellTheme.cartoon ? 2 : 0
         anchors.bottomMargin: ShellTheme.cartoon ? 2 : 0
-        radius: ShellTheme.cartoon ? Math.min(height / 2, 24) : 14
+        radius: ShellTheme.cartoon ? Math.min(height / 2, IslandStyle.round(24)) : IslandStyle.round(14)
         color: DrawerTheme.card
         border.width: ShellTheme.cartoon ? ShellTheme.outline + 1 : 0
         border.color: DrawerTheme.edgeColour()
@@ -335,7 +335,7 @@ Item {
                             color: actionArea.pressed || card.chosenAction === actionCell.index
                                 ? DrawerTheme.ink(0.12)
                                 : (actionArea.containsMouse ? DrawerTheme.ink(0.06) : DrawerTheme.ink(0))
-                            radius: ShellTheme.cartoon ? Math.max(8, inked.radius - inked.border.width - 6) : IslandStyle.round(8)
+                            radius: ShellTheme.cartoon ? Math.max(IslandStyle.round(8), inked.radius - inked.border.width - 6) : IslandStyle.round(8)
                             Behavior on color { ColorAnimation { duration: 90 } }
                         }
                         Rectangle {

@@ -210,6 +210,20 @@ pub fn load(display: &gtk4::gdk::Display) {
             );
         }
     }
+
+    // The corners follow bar.json's radius (themes::round), over the
+    // stylesheet's values, which are the `wide` ones.
+    let r = crate::themes::round;
+    let corners = gtk4::CssProvider::new();
+    corners.load_from_string(&format!(
+        ".prisme-frame {{ border-radius: {:.1}px; }}\n\
+         .prisme-frame.ink {{ border-radius: {:.1}px; }}\n\
+         .prisme-band-key {{ border-radius: {:.1}px; }}\n",
+        r(14.0),
+        r(16.0),
+        r(5.0)
+    ));
+    gtk4::style_context_add_provider_for_display(display, &corners, gtk4::STYLE_PROVIDER_PRIORITY_USER + 1);
 }
 
 /// Location of the user CSS, symlinked by install.sh from

@@ -62,15 +62,16 @@ fn draw(cr: &Context, w: f64, h: f64, look: &Look) {
     cr.new_sub_path();
     cr.move_to(ix, -2.0);
     cr.line_to(ix + iw, -2.0);
-    cr.arc(ix + iw - 12.0, ih - 12.0, 12.0, 0.0, PI / 2.0);
-    cr.arc(ix + 12.0, ih - 12.0, 12.0, PI / 2.0, PI);
+    let r = themes::round(12.0);
+    cr.arc(ix + iw - r, ih - r, r, 0.0, PI / 2.0);
+    cr.arc(ix + r, ih - r, r, PI / 2.0, PI);
     cr.close_path();
     if look.ink { set(cr, &c.accent, 1.0) } else { set(cr, glass_fill, if look.dark { 0.72 } else { 0.78 }) }
     fill_ink(cr, if look.ink { 2.5 } else { 0.0 });
 
     // A window, its text drawn as lines.
     let (wx, wy, ww, wh) = (w * 0.06, h * 0.20, w * 0.46, h * 0.56);
-    round_rect(cr, wx, wy, ww, wh, 12.0);
+    round_rect(cr, wx, wy, ww, wh, themes::round(12.0));
     if look.ink {
         set(cr, &c.card, 1.0);
         let _ = cr.fill_preserve();
@@ -97,7 +98,7 @@ fn draw(cr: &Context, w: f64, h: f64, look: &Look) {
     let pad = dw * 0.07;
     let th = (dw - 2.0 * pad) * 0.24;
     let dh = pad * 3.0 + th * 2.0;
-    round_rect(cr, dx, dy, dw, dh, 14.0);
+    round_rect(cr, dx, dy, dw, dh, themes::round(14.0));
     if look.ink { set(cr, &c.panel, 1.0) } else { set(cr, glass_fill, if look.dark { 0.62 } else { 0.78 }) }
     fill_ink(cr, if look.ink { 2.5 } else { 0.0 });
     let inner = dw - 2.0 * pad;
@@ -108,7 +109,7 @@ fn draw(cr: &Context, w: f64, h: f64, look: &Look) {
         (dx + pad + half + pad * 0.8, dy + pad * 2.0 + th, half, false, 2),
     ];
     for (x, y, tw, on, k) in tiles {
-        round_rect(cr, x, y, tw, th, 10.0);
+        round_rect(cr, x, y, tw, th, themes::round(10.0));
         let (fill, dot) = if look.ink {
             match k {
                 0 => (c.accent.as_str(), c.on_accent.as_str()),

@@ -261,7 +261,7 @@ Item {
     readonly property real blurY: card.y + card.height * (1 - card.scale) / 2
     readonly property real blurWidth: card.width * card.scale
     readonly property real blurHeight: card.height * card.scale
-    readonly property real blurRadius: 34 * card.scale
+    readonly property real blurRadius: IslandStyle.round(34) * card.scale
 
     Item {
         id: card
@@ -284,7 +284,7 @@ Item {
             }
         }
 
-        GlassPane { anchors.fill: parent; radius: 34 }
+        GlassPane { anchors.fill: parent; radius: IslandStyle.round(34) }
 
         Column {
             id: column

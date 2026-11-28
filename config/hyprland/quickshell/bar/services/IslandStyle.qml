@@ -117,9 +117,9 @@ Singleton {
     readonly property var radii: ({ none: 0, narrow: 16, medium: 26, wide: 36 })
     // `none`: every corner square, the derived ones too.
     readonly property bool square: root.radius === 0
-    // A component's own designed corner, squared by `none`: what every
-    // fixed radius in the drawers goes through.
-    function round(r: real): real { return root.square ? 0 : r; }
+    // A component's own corner, designed at `wide`, scaled to the radius
+    // chosen and squared by `none`: what every fixed radius goes through.
+    function round(r: real): real { return root.square ? 0 : r * root.radius / root.radii.wide; }
     property int edgeGap: 7
     // bar.json's `sheets`: "floating" (default), the side sheets set apart
     // like windows, or "attached", carrying the bar's side down the edge

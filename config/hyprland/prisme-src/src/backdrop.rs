@@ -11,7 +11,6 @@ use std::cell::{Cell, RefCell};
 /// Length of the cross-fade between two pictures.
 const FADE_MS: f64 = 220.0;
 
-const CORNER_RADIUS: f32 = 14.0;
 
 mod imp {
     use super::*;
@@ -51,7 +50,7 @@ mod imp {
                 return;
             }
             let full = graphene::Rect::new(0.0, 0.0, w as f32, h as f32);
-            snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(full, CORNER_RADIUS));
+            snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(full, crate::themes::round(14.0) as f32));
             let current = self.current.borrow();
             let Some(current) = current.as_ref() else {
                 // Nothing decoded yet: a neutral flat fill, like a card's.

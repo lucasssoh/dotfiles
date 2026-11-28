@@ -140,7 +140,7 @@ Item {
     readonly property real blurY: card.y + card.height * (1 - card.scale) / 2
     readonly property real blurWidth: card.width * card.scale
     readonly property real blurHeight: card.height * card.scale
-    readonly property real blurRadius: 30 * card.scale
+    readonly property real blurRadius: IslandStyle.round(30) * card.scale
 
     Item {
         id: card
@@ -153,7 +153,7 @@ Item {
         Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
-        GlassPane { anchors.fill: parent; radius: 30 }
+        GlassPane { anchors.fill: parent; radius: IslandStyle.round(30) }
 
         // Clicks on the card stay on the card.
         MouseArea { anchors.fill: parent; onClicked: root.focusInput() }
@@ -243,7 +243,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             width: tabKey.implicitWidth + 10
                             height: tabKey.implicitHeight + 2
-                            radius: 5
+                            radius: IslandStyle.round(5)
                             color: "transparent"
                             border.width: 1.5
                             border.color: DrawerTheme.muted

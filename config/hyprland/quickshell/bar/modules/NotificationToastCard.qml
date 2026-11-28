@@ -406,9 +406,9 @@ Rectangle {
                         color: actionArea.pressed || card.chosenAction === actionCell.index
                             ? DrawerTheme.ink(0.12)
                             : (actionArea.containsMouse ? DrawerTheme.ink(0.06) : DrawerTheme.ink(0))
-                        radius: ShellTheme.cartoon ? 12 : 0
-                        bottomLeftRadius: ShellTheme.cartoon ? 12 : (actionCell.index === 0 ? card.radius : 0)
-                        bottomRightRadius: ShellTheme.cartoon ? 12 : (actionCell.index === actionRepeater.count - 1 ? card.radius : 0)
+                        radius: ShellTheme.cartoon ? IslandStyle.round(12) : 0
+                        bottomLeftRadius: ShellTheme.cartoon ? IslandStyle.round(12) : (actionCell.index === 0 ? card.radius : 0)
+                        bottomRightRadius: ShellTheme.cartoon ? IslandStyle.round(12) : (actionCell.index === actionRepeater.count - 1 ? card.radius : 0)
                         Behavior on color { ColorAnimation { duration: 90 } }
                     }
                     Rectangle {

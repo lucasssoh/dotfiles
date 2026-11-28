@@ -211,7 +211,7 @@ Item {
                     // keeps its shape while it flips.
                     readonly property bool elsewhere: !cap.lit && !cap.isShift
 
-                    radius: ShellTheme.cartoon ? 12 : 9
+                    radius: IslandStyle.round(ShellTheme.cartoon ? 12 : 9)
                     // A bound key is a veil of light on the glass, with no
                     // outline; the held Shift inverts, the one small
                     // light area on the sheet. Everything else is a

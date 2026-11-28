@@ -24,7 +24,10 @@ pub const WIDTH_FOCUSED: f64 = 288.0;
 pub const HEIGHT_UNFOCUSED: f64 = 180.0;
 pub const HEIGHT_FOCUSED: f64 = 180.0;
 
-const CARD_CORNER_RADIUS: f32 = 16.0;
+/// The cards' corner, at `wide` (themes::round).
+fn corner() -> f32 {
+    crate::themes::round(16.0) as f32
+}
 
 /// How dark a resting card gets: the full-screen preview carries the
 /// focus, so the cards around it only need to step back a little.
@@ -113,9 +116,9 @@ mod imp {
             // card (overflow is visible, see `Card::new`).
             let ring = focus.clamp(0.0, 1.0) as f32;
             if ring > 0.01 {
-                let gap = rounded(&full, 1.5, CARD_CORNER_RADIUS);
+                let gap = rounded(&full, 1.5, corner());
                 snapshot.append_border(&gap, &[1.5; 4], &[gdk::RGBA::new(0.0, 0.0, 0.0, 0.55 * ring); 4]);
-                let outer = rounded(&full, 4.0, CARD_CORNER_RADIUS);
+                let outer = rounded(&full, 4.0, corner());
                 snapshot.append_border(&outer, &[2.5; 4], &[gdk::RGBA::new(INK.red(), INK.green(), INK.blue(), ring); 4]);
             }
 
@@ -303,7 +306,7 @@ pub fn paint(
     focus: f64,
 ) {
     let full = graphene::Rect::new(0.0, 0.0, w, h);
-    snapshot.push_rounded_clip(&rounded(&full, 0.0, CARD_CORNER_RADIUS));
+    snapshot.push_rounded_clip(&rounded(&full, 0.0, corner()));
     let rest_dim = |snapshot: &gtk4::Snapshot| {
         let dim = (1.0 - focus) * REST_DIM;
         if dim > 0.001 {
@@ -373,7 +376,8 @@ pub fn paint(
 }
 
 /// `rect` grown by `outset` on every side, its corners rounded to match:
-/// the radius grows with it, so a ring stays concentric with the card.
+/// the radius grows with it, so a ring stays concentric with the card. A
+/// square card keeps a square ring.
 fn rounded(rect: &graphene::Rect, outset: f32, radius: f32) -> gsk::RoundedRect {
     let grown = graphene::Rect::new(
         rect.x() - outset,
@@ -381,7 +385,7 @@ fn rounded(rect: &graphene::Rect, outset: f32, radius: f32) -> gsk::RoundedRect 
         rect.width() + 2.0 * outset,
         rect.height() + 2.0 * outset,
     );
-    gsk::RoundedRect::from_rect(grown, radius + outset)
+    gsk::RoundedRect::from_rect(grown, if radius > 0.0 { radius + outset } else { 0.0 })
 }
 
 /// Draws `tex` to fill a w×h box ("cover": the larger of the two ratios

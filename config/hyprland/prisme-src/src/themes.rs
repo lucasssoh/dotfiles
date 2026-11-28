@@ -6,6 +6,7 @@
 
 use serde_json::Value;
 use std::path::PathBuf;
+use std::sync::OnceLock;
 
 /// One mode's colours, as #rrggbb.
 #[derive(Clone, Debug, Default)]
@@ -37,6 +38,26 @@ impl Theme {
 
 fn hypr_dir() -> Option<PathBuf> {
     Some(PathBuf::from(std::env::var("HOME").ok()?).join(".config/hypr"))
+}
+
+/// bar.json's `radius`, 0 (none) to 36 (wide), as Hyprland reads it:
+/// restart-quickshell-bar.sh copies it to ~/.config/hypr/bar-radius. Wide
+/// without the file.
+fn bar_radius() -> f64 {
+    static RADIUS: OnceLock<f64> = OnceLock::new();
+    *RADIUS.get_or_init(|| {
+        hypr_dir()
+            .and_then(|d| std::fs::read_to_string(d.join("bar-radius")).ok())
+            .and_then(|t| t.trim().parse::<f64>().ok())
+            .filter(|r| (0.0..=64.0).contains(r))
+            .unwrap_or(36.0)
+    })
+}
+
+/// A corner designed at `wide`, scaled to the radius chosen: square with
+/// `none`, as the shell's IslandStyle.round().
+pub fn round(r: f64) -> f64 {
+    r * bar_radius() / 36.0
 }
 
 fn is_hex(v: &str) -> bool {
