@@ -24,7 +24,7 @@ Item {
     readonly property real blurY: pill.y + pill.height * (1 - pill.scale) / 2
     readonly property real blurWidth: pill.width * pill.scale
     readonly property real blurHeight: pill.height * pill.scale
-    readonly property real blurRadius: 24 * pill.scale
+    readonly property real blurRadius: IslandStyle.round(24) * pill.scale
 
     Item {
         id: pill
@@ -36,7 +36,7 @@ Item {
         Behavior on opacity { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
         Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
-        GlassPane { anchors.fill: parent; radius: height / 2; band: 7 }
+        GlassPane { anchors.fill: parent; radius: IslandStyle.round(height / 2); band: 7 }
 
         Row {
             id: row

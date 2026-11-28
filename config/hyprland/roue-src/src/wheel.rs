@@ -18,6 +18,7 @@ use gtk4::subclass::prelude::*;
 use gtk4::{gdk, graphene, gsk, pango};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::sync::OnceLock;
 
 use crate::config::Segment;
 use crate::icons::{self, IconPair};
@@ -164,7 +165,7 @@ mod imp {
 
             // The dotted circle, broken around each pastille: it shows
             // through the pastilles' veil otherwise.
-            let gap = ((PILL_RADIUS_PX + GUIDE_GAP_PX) * scale / ring).min(1.0).asin();
+            let gap = ((pill_reach(PILL_RADIUS_PX) + GUIDE_GAP_PX) * scale / ring).min(1.0).asin();
             if angle_per > 2.0 * gap {
                 let dash = gsk::Stroke::new(1.2);
                 dash.set_line_cap(gsk::LineCap::Round);
@@ -192,7 +193,7 @@ mod imp {
                 let px = cx + ring * a.cos();
                 let py = cy + ring * a.sin();
                 let r = (PILL_RADIUS_PX + PILL_GROW_PX * t) * scale;
-                let pill = circle_path(px, py, r);
+                let pill = pill_path(px, py, r);
 
                 // The glass at rest: veil, rim, a light along the top.
                 if t < 0.999 {
@@ -205,8 +206,7 @@ mod imp {
                     snapshot.pop();
                     let top = gsk::Stroke::new(1.2);
                     top.set_line_cap(gsk::LineCap::Round);
-                    let up = -std::f64::consts::FRAC_PI_2;
-                    snapshot.push_stroke(&arc_path(px, py, r - 1.0, up - 0.9, up + 0.9), &top);
+                    snapshot.push_stroke(&pill_top(px, py, r), &top);
                     snapshot.append_color(&rgba(pal.highlight, open * rest), &full);
                     snapshot.pop();
                 }
@@ -231,7 +231,7 @@ mod imp {
                 }
 
                 if active_index == Some(i) {
-                    let d = ring + (PILL_RADIUS_PX + STATE_DOT_OFFSET_PX) * scale;
+                    let d = ring + (pill_reach(PILL_RADIUS_PX) + STATE_DOT_OFFSET_PX) * scale;
                     let dot = circle_path(cx + d * a.cos(), cy + d * a.sin(), STATE_DOT_RADIUS_PX);
                     snapshot.push_fill(&dot, gsk::FillRule::Winding);
                     snapshot.append_color(&rgba(pal.primary, open), &full);
@@ -340,6 +340,56 @@ fn arc_path(cx: f64, cy: f64, r: f64, a0: f64, a1: f64) -> gsk::Path {
             builder.line_to(x, y);
         }
     }
+    builder.to_path()
+}
+
+/// bar.json's `radius` over `wide` (36): 1 makes the pastilles round, 0
+/// square, as every corner of the shell. restart-quickshell-bar.sh copies
+/// the radius to ~/.config/hypr/bar-radius; round without the file.
+fn roundness() -> f64 {
+    static ROUNDNESS: OnceLock<f64> = OnceLock::new();
+    *ROUNDNESS.get_or_init(|| {
+        std::env::var("HOME")
+            .ok()
+            .and_then(|h| std::fs::read_to_string(std::path::Path::new(&h).join(".config/hypr/bar-radius")).ok())
+            .and_then(|t| t.trim().parse::<f64>().ok())
+            .map(|r| (r / 36.0).clamp(0.0, 1.0))
+            .unwrap_or(1.0)
+    })
+}
+
+/// A pastille: a square `2r` wide, its corners rounded by roundness(), a
+/// circle at `wide`.
+fn pill_path(cx: f64, cy: f64, r: f64) -> gsk::Path {
+    let k = r * roundness();
+    if k >= r - 0.01 {
+        return circle_path(cx, cy, r);
+    }
+    let rect = graphene::Rect::new((cx - r) as f32, (cy - r) as f32, (2.0 * r) as f32, (2.0 * r) as f32);
+    let builder = gsk::PathBuilder::new();
+    builder.add_rounded_rect(&gsk::RoundedRect::from_rect(rect, k as f32));
+    builder.to_path()
+}
+
+/// How far a pastille reaches from its centre at most: its radius, or a
+/// rounded square's corner.
+fn pill_reach(r: f64) -> f64 {
+    let k = r * roundness();
+    k + (r - k) * std::f64::consts::SQRT_2
+}
+
+/// The light along a pastille's top, inset by 1: an arc on a circle, the
+/// flat edge and the start of its corners otherwise.
+fn pill_top(cx: f64, cy: f64, r: f64) -> gsk::Path {
+    let k = r * roundness();
+    let up = -std::f64::consts::FRAC_PI_2;
+    if k >= r - 0.01 {
+        return arc_path(cx, cy, r - 1.0, up - 0.9, up + 0.9);
+    }
+    let half = (r - k) + k * 0.4;
+    let builder = gsk::PathBuilder::new();
+    builder.move_to((cx - half) as f32, (cy - r + 1.0) as f32);
+    builder.line_to((cx + half) as f32, (cy - r + 1.0) as f32);
     builder.to_path()
 }
 
