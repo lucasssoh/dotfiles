@@ -399,8 +399,12 @@ hl.config({
         -- history axis vanished over white.
         blur = {
             enabled           = true,
-            size              = 6,
-            passes            = 3,
+            -- About size × 2^passes wide: 12 px, down from 48. The least
+            -- that keeps a page's text behind a drawer from being read
+            -- through its own (tried over GitHub at 2, 4, 6, 8 and 12).
+            -- shell.qml's glassSize and glassPasses push the same at rest.
+            size              = 3,
+            passes            = 2,
             new_optimizations = true,
             xray              = false,
             ignore_opacity    = false,

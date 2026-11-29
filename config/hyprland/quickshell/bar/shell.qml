@@ -700,13 +700,16 @@ ShellRoot {
     // At rest the level is 1, so Roue, Prisme and Pavucontrol keep their
     // blur; they only see it dip while a drawer is fading.
     property real glassLevel: 1
+    // The blur at rest, hyprland.lua's: about size × 2^passes wide.
+    readonly property int glassSize: 3
+    readonly property int glassPasses: 2
     readonly property real glassStep: Math.round(shell.glassLevel * 6) / 6
     readonly property string glassToneLua: {
         const k = shell.glassStep;
         const mix = (a, b) => (a + (b - a) * k).toFixed(3);
         return "hl.config({ decoration = { blur = { "
-            + "size = " + Math.max(1, Math.round(6 * k))
-            + ", passes = " + (k < 0.34 ? 1 : k < 0.67 ? 2 : 3)
+            + "size = " + Math.max(1, Math.round(shell.glassSize * k))
+            + ", passes = " + Math.max(1, Math.round(shell.glassPasses * k))
             + ", brightness = " + mix(1, DrawerTheme.glassBrightness)
             + ", contrast = " + mix(1, DrawerTheme.glassContrast)
             + ", vibrancy = " + mix(0, DrawerTheme.glassVibrancy)

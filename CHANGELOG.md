@@ -11,6 +11,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 - **Prisme:** a wallpaper goes in a theme's band by its name, `<name>-<theme>-ink-<light|dark>`, no longer by its colours. `<name>-<theme>` goes in that band and in Glass; any other wallpaper is in Glass only. A theme with no wallpaper has no band.
 - **Wallpapers:** the Ink ones are named that way, `collines-everforest-ink-dark.jxl` for instance.
 - **Corners:** cards, buttons, fields, notifications, the password prompt, the library card, the controller and battery pop-ups, the controller's banner, Prisme and Roue's pastilles follow `radius` in `bar.json` too: square with `none`, smaller with `narrow` and `medium`.
+- **Glass:** a lighter blur behind the drawers, the password prompt, Prisme and Roue: what is behind keeps its shapes.
 
 ### Removed
 - **Wallpapers:** Soleil collines and Soleil points, two of the three suns of each Ink theme.
