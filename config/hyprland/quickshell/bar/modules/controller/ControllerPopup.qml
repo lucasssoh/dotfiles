@@ -434,7 +434,7 @@ Item {
                 radius: IslandStyle.round(26)
                 color: on ? DrawerTheme.cardRaised : DrawerTheme.card
                 border.width: DrawerTheme.edgeWidth(on ? 2 : 0)
-                CartoonGloss { active: on; opacityScale: 0.7 }
+                CartoonGloss { active: parent.on; opacityScale: 0.7 }
                 border.color: DrawerTheme.edgeColour(on ? DrawerTheme.primary : "transparent")
                 ClippingRectangle {
                     x: 14
@@ -537,7 +537,7 @@ Item {
                             radius: IslandStyle.round(18)
                             color: on ? DrawerTheme.cardRaised : DrawerTheme.card
                             border.width: DrawerTheme.edgeWidth(on ? 2 : 0)
-                            CartoonGloss { active: on; opacityScale: 0.7 }
+                            CartoonGloss { active: parent.on; opacityScale: 0.7 }
                             border.color: DrawerTheme.edgeColour(on ? DrawerTheme.primary : "transparent")
                             scale: on ? 1.04 : 1
                             Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutCubic } }
@@ -618,7 +618,7 @@ Item {
                                 radius: IslandStyle.round(16)
                                 color: on ? DrawerTheme.cardRaised : DrawerTheme.card
                                 border.width: DrawerTheme.edgeWidth(on ? 2 : 0)
-                                CartoonGloss { active: on; opacityScale: 0.7 }
+                                CartoonGloss { active: parent.on; opacityScale: 0.7 }
                                 border.color: DrawerTheme.edgeColour(on ? DrawerTheme.primary : "transparent")
                                 IconImage {
                                     x: 12
@@ -677,7 +677,7 @@ Item {
                                 radius: IslandStyle.round(16)
                                 color: on ? DrawerTheme.cardRaised : DrawerTheme.card
                                 border.width: DrawerTheme.edgeWidth(on ? 2 : 0)
-                                CartoonGloss { active: on; opacityScale: 0.7 }
+                                CartoonGloss { active: parent.on; opacityScale: 0.7 }
                                 border.color: DrawerTheme.edgeColour(on ? DrawerTheme.primary : "transparent")
                                 Row {
                                     id: sysRow

@@ -18,6 +18,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 
 ### Fixed
 - **Glass:** WezTerm and Neovim keep their own coucou colours, instead of those of the last Ink theme picked.
+- **Controller, cartoon:** the card under focus has its reflection again.
 
 ## 3.0.0 « Ink »
 
