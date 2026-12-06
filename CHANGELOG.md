@@ -13,6 +13,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 - **Glass:** a lighter blur again, just past readable. In dark mode it keeps the colours of what is behind instead of darkening them.
 - **Neovim:** the file tree opens on the right, the open files' tabs line up against it, and windows are split by dotted lines.
 - **Neovim:** a plainer status line on the tab line's background, with the command line under it. A selection is counted as `3l 9w 66c`, in every file.
+- **Neovim, Glass:** with bamboo, the light background is cooler and the dark one a step deeper.
 
 ### Fixed
 - **Neovim:** on the shell's background, the file tree's separator is no longer white and its empty lines no longer show `~`.

@@ -208,6 +208,46 @@ local function apply_bg(bg, color_override)
     end
 end
 
+-- Glass sends nvim no palette (coucou.synced_palette() is nil), so a theme
+-- keeps its own surfaces. bamboo's are warm: its light cream turns cooler
+-- and its dark goes one step deeper, every surface together (editor,
+-- cursor line, splits, menus); the code colours stay. bamboo reads these
+-- from vim.g.bamboo_config.colors when its colorscheme loads.
+local glass_surfaces = {
+    bamboo = {
+        light = {
+            contrast = "#fbfcf9",
+            bg0 = "#f4f5f0",
+            bg1 = "#e6e8e2",
+            bg2 = "#e0e2dc",
+            bg3 = "#d6d9d2",
+            bg_d = "#c4c7bf",
+        },
+        dark = {
+            contrast = "#0c0d0b",
+            bg0 = "#1e1f1c",
+            bg1 = "#292b26",
+            bg2 = "#32352f",
+            bg3 = "#343731",
+            bg_d = "#161715",
+        },
+    },
+}
+
+local function set_glass_surfaces(name)
+    if name ~= "bamboo" then
+        return
+    end
+    local colors = {}
+    if not require("coucou").synced_palette() then
+        colors = glass_surfaces.bamboo[vim.o.background == "light" and "light" or "dark"]
+    end
+    -- vim.g tables are copies: read, change, write back.
+    local cfg = vim.g.bamboo_config or {}
+    cfg.colors = colors
+    vim.g.bamboo_config = cfg
+end
+
 local function apply_theme(name, bg, scheme)
     active_bg = bg or "default"
     active_name = name
@@ -219,6 +259,7 @@ local function apply_theme(name, bg, scheme)
     -- Set before colorscheme() so a theme's colors/*.lua can branch on
     -- vim.o.background (used by coucou's dark/light palette switch).
     vim.o.background = resolve_background(active_scheme)
+    set_glass_surfaces(name)
 
     local ok, err = pcall(vim.cmd.colorscheme, name)
     if not ok then
@@ -381,6 +422,7 @@ vim.g.theme_bg = active_bg
 -- require("lazy").setup(), which happens after this module returns —
 -- so this assignment lands in time for colors/*.lua to see it).
 vim.o.background = resolve_background(saved_scheme)
+set_glass_surfaces(saved_name)
 
 -- A bare :colorscheme (or one that reloads itself) repaints backgrounds
 -- from scratch; reapply transparency after it when that is the active mode.
