@@ -10,8 +10,8 @@ import "../services"
 //
 // Fill its pane and give it the pane's radii, per corner.
 //
-// The side sheets turn both lines down: `highlight: false`, since one line
-// 1px under the rim, on a radius 1px smaller, read as a doubled edge, and
+// By default the edge is one even line (`even`). With `even: false` it
+// is lit from above instead: the brighter top line (`highlight`) and, with
 // `fade: true`, a rim bright at the top that is gone before the bottom.
 Item {
     id: edge
@@ -24,6 +24,10 @@ Item {
     property bool highlight: true
     property bool sideHighlight: true
     property bool fade: false
+    // One even rim, the same line on all four sides: no top light, no
+    // fade down the sheets. Asked for over the old lit-from-above edge,
+    // whose top read twice as thick as its sides and bottom.
+    property bool even: true
     // The rim and the top light, overridable: the island panes are dark
     // in both modes, so they keep the dark rim -- the light-mode white
     // (65% and 80%) drew a glaring border around them ("une bordure
@@ -45,7 +49,7 @@ Item {
     // (the top corners with it, their radii are far shorter than that),
     // then each side is a 1px line fading out by 85%.
     Item {
-        visible: edge.fade && !ShellTheme.cartoon
+        visible: edge.fade && !edge.even && !ShellTheme.cartoon
         width: edge.width
         height: Math.round(edge.height * 0.2)
         clip: true
@@ -63,7 +67,7 @@ Item {
         }
     }
     Repeater {
-        model: edge.fade && !ShellTheme.cartoon ? [0, edge.width - 1] : []
+        model: edge.fade && !edge.even && !ShellTheme.cartoon ? [0, edge.width - 1] : []
 
         Rectangle {
             required property real modelData
@@ -79,7 +83,7 @@ Item {
     }
 
     Item {
-        visible: !edge.fade || ShellTheme.cartoon
+        visible: !edge.fade || edge.even || ShellTheme.cartoon
         readonly property real cut: edge.openEdge !== "" ? edge.openCut : 0
         // Past the open edge by more than the line, so it falls outside.
         readonly property real spill: edge.openEdge !== "" ? rim.border.width + 1 : 0
@@ -107,7 +111,7 @@ Item {
     // it fades out down the corners instead of tracing the whole pane.
     Item {
         id: topLight
-        visible: edge.highlight && !ShellTheme.cartoon
+        visible: edge.highlight && !edge.even && !ShellTheme.cartoon
         x: 1
         y: 1
         width: Math.max(0, edge.width - 2)
@@ -134,7 +138,7 @@ Item {
     // the height) there is no straight side at all, and a line run on
     // down stood out past the curve, a stray stroke beside the pane.
     Repeater {
-        model: edge.highlight && edge.sideHighlight && !ShellTheme.cartoon ? [1, edge.width - 2] : []
+        model: edge.highlight && edge.sideHighlight && !edge.even && !ShellTheme.cartoon ? [1, edge.width - 2] : []
 
         Rectangle {
             required property real modelData

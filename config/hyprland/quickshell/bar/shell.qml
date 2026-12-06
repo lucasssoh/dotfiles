@@ -701,7 +701,7 @@ ShellRoot {
     // blur; they only see it dip while a drawer is fading.
     property real glassLevel: 1
     // The blur at rest, hyprland.lua's: about size × 2^passes wide.
-    readonly property int glassSize: 3
+    readonly property int glassSize: 2
     readonly property int glassPasses: 2
     readonly property real glassStep: Math.round(shell.glassLevel * 6) / 6
     readonly property string glassToneLua: {

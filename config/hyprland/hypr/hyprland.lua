@@ -390,28 +390,26 @@ hl.config({
         -- shell.qml's GLASS TONE. Blur settings are global, so Roue, Prisme
         -- and Pavucontrol follow them too.
         --
-        -- The dark look is "Vibrant": what shows through is darkened hard
-        -- (brightness) so the drawers' white tiles and grey labels stay
-        -- legible over a blurred white page, and its colours pushed
-        -- (vibrancy) so the glass still takes the colour of what is
-        -- behind it. Tuned live over a white page, a colour gradient and
-        -- the wallpaper; at 0.55 the calendar's weekdays and Power's
-        -- history axis vanished over white.
+        -- The drawers are bare glass (no tint of their own), so the dark
+        -- look keeps the colour of what is behind: dimmed only slightly
+        -- (brightness), at full contrast, its colours pushed (vibrancy).
+        -- The text holds on the drawers' veiled cards; a dark veil over
+        -- the whole pane read as a grey slab.
         blur = {
             enabled           = true,
-            -- About size × 2^passes wide: 12 px, down from 48. The least
-            -- that keeps a page's text behind a drawer from being read
-            -- through its own (tried over GitHub at 2, 4, 6, 8 and 12).
-            -- shell.qml's glassSize and glassPasses push the same at rest.
-            size              = 3,
+            -- About size × 2^passes wide: 8 px, down from 12. Just past
+            -- readable, on purpose: a page's text behind a drawer shows as
+            -- shapes. One pass at the same width looked grainy. shell.qml's
+            -- glassSize and glassPasses push the same at rest.
+            size              = 2,
             passes            = 2,
             new_optimizations = true,
             xray              = false,
             ignore_opacity    = false,
-            brightness        = 0.50,
-            contrast          = 0.92,
-            vibrancy          = 0.6,
-            vibrancy_darkness = 0.2,
+            brightness        = 0.90,
+            contrast          = 1.0,
+            vibrancy          = 1.0,
+            vibrancy_darkness = 0.0,
             -- The blur follows the surface's opacity: it fades in and out
             -- with Prisme or a drawer instead of popping in at full strength.
             proportional      = true,

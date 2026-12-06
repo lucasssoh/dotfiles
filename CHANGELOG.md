@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). Major releases also get a code name, minor ones their date; patch releases have neither. On the stable channel, `cc-pkg-mng upgrade` moves you from one release to the next.
 
+## Unreleased
+
+### Changed
+- **Glass:** the drawers, side sheets, notifications and key sheet are clear glass: no tint of their own, only the blurred desktop and a thin edge, even on every side.
+- **Glass:** a lighter blur again, just past readable. In dark mode it keeps the colours of what is behind instead of darkening them.
+
 ## 3.1.0 (November 29 2026)
 
 ### Added

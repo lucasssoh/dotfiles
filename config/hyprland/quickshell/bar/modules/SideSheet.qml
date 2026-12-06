@@ -171,23 +171,11 @@ PanelWindow {
                 radius: sheet.attached ? 0 : IslandStyle.drawerRadius
                 color: sheet.attached ? "transparent" : DrawerTheme.paneTop
 
-                // Denser glass on the lower part, mostly empty, where the
-                // wallpaper's colours showed through in blotches.
-                Rectangle {
-                    anchors.fill: parent
-                    radius: parent.radius
-                    gradient: Gradient {
-                        GradientStop { position: 0.38; color: DrawerTheme.clear(DrawerTheme.paneVeil) }
-                        GradientStop { position: 1.0; color: DrawerTheme.paneVeil }
-                    }
-                }
-                // Floating: its edge, a faded rim in glass, the ink outline
-                // in cartoon.
+                // Floating: its edge, the even rim in glass, the ink
+                // outline in cartoon.
                 PaneEdge {
                     visible: !sheet.attached
                     radius: panel.radius
-                    highlight: false
-                    fade: true
                 }
 
                 Item {

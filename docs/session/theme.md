@@ -16,7 +16,7 @@ The Dark mode tile in [Balise](../bar/balise.md) switches the shell, GTK apps an
 
 | `style` | Look |
 |---|---|
-| `default` | The regular glass bar, panes and MiSans interface font |
+| `default` | The glass look: clear blurred panes with a thin edge, the bar's own colours and the MiSans interface font |
 | `cartoon` | The inked, rounded look described below |
 
 ## Theme files
