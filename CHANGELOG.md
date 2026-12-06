@@ -4,6 +4,9 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 
 ## Unreleased
 
+### Added
+- **Neovim:** the line under the cursor shows who changed it last, and the lines changed since the last commit are coloured in the line numbers.
+
 ### Changed
 - **Glass:** the drawers, side sheets, notifications and key sheet are clear glass: no tint of their own, only the blurred desktop and a thin edge, even on every side.
 - **Glass:** a lighter blur again, just past readable. In dark mode it keeps the colours of what is behind instead of darkening them.
