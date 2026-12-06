@@ -169,6 +169,7 @@ return {
             -- Set width to a plain number here for a fixed-width tree —
             -- nothing else in this file depends on it being dynamic.
             view = {
+                side = "right",
                 width = {
                     min = 30,
                     max = 40,

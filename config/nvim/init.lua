@@ -39,6 +39,8 @@ vim.opt.listchars = {
     precedes = "‹",
     nbsp = "␣"
 }
+-- Séparateurs de fenêtres en pointillés, plus discrets qu'un trait plein.
+vim.opt.fillchars:append({ vert = "┊", horiz = "┄" })
 -- nvim ne connaît pas .puml (vim.filetype.match renvoie nil) : sans ça,
 -- ftplugin/plantuml.lua (aperçu dans la liseuse) ne se chargerait jamais.
 vim.filetype.add({

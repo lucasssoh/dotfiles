@@ -31,6 +31,29 @@ return {
         return ""
       end
 
+      -- Tabs packed against the right edge, next to the tree, instead of
+      -- the left. bufferline has no option for it: its tabline ends the
+      -- tabs with a "%=" (fill) segment, so the last "%=" moves in front
+      -- of them. Only the last one: an escaped "%" in a file name comes
+      -- before it.
+      local function right_aligned(render)
+        return function()
+          local s = render()
+          local i, from = nil, 1
+          while true do
+            local j = s:find("%=", from, true)
+            if not j then
+              break
+            end
+            i, from = j, j + 2
+          end
+          if not i then
+            return s
+          end
+          return "%#BufferLineFill#%=" .. s:sub(1, i - 1) .. s:sub(i + 2)
+        end
+      end
+
       require("bufferline").setup({
         options = {
           mode = "buffers",
@@ -100,6 +123,7 @@ return {
           return hls
         end,
       })
+      _G.nvim_bufferline = right_aligned(_G.nvim_bufferline)
 
       -- bufferline ne s'abonne pas à DiagnosticChanged (ses autocmds :
       -- BufAdd, BufEnter, BufRead, ColorScheme, SessionLoadPost,
