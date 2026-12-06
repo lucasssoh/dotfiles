@@ -2,7 +2,7 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). Major releases also get a code name, minor ones their date; patch releases have neither. On the stable channel, `cc-pkg-mng upgrade` moves you from one release to the next.
 
-## Unreleased
+## 3.2.0 (December 6 2026)
 
 ### Added
 - **Neovim:** the line under the cursor shows who changed it last, and the lines changed since the last commit are coloured in the line numbers.
