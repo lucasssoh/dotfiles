@@ -9,7 +9,7 @@ Take the screen or a region, annotate it, copy it.
 | `Super + S` | The whole screen |
 | `Super + Shift + S` | A dragged region |
 
-The Screenshot tile in [Balise](../bar/balise.md) takes one too. The shot opens in Screenshot, to crop, draw arrows, write and blur.
+The Screenshot tile in [Balise](../bar/balise.md) takes one too. The shot opens in Screenshot, to crop, draw arrows, write and blur. A window that was fullscreen is fullscreen again when Screenshot closes.
 
 | Key | Does |
 |---|---|

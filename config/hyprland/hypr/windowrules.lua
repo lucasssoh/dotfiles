@@ -136,10 +136,47 @@ hl.on("window.open", function(w)
     window_fades(false)
 end)
 
+-- A workspace holds one fullscreen window: satty taking fullscreen takes it
+-- from the window that had it (Firefox in F11), and Hyprland does not give
+-- it back when satty closes. So it is noted when satty opens and given
+-- back when the last satty closes. window.open_early, because by
+-- window.open Hyprland has already taken it away.
+local satty_give_back -- held so the collector cannot take it
+local satty_had_fs -- { address, internal, client } of the window that had it
+
+hl.on("window.open_early", function(w)
+    if not w or w.class ~= SATTY or satty_open > 0 then return end
+    satty_had_fs = nil
+    local fs = w.workspace and w.workspace.fullscreen_window
+    if fs and fs.class ~= SATTY then
+        satty_had_fs = { address = fs.address, internal = fs.fullscreen, client = fs.fullscreen_client }
+    end
+end)
+
+local function give_fullscreen_back()
+    local had = satty_had_fs
+    satty_had_fs = nil
+    if not had then return end
+    local w = hl.get_window("address:" .. had.address)
+    -- Gone, or moved, or something else took fullscreen meanwhile: leave it.
+    if not w or (w.workspace and w.workspace.has_fullscreen and w.workspace.fullscreen_window
+        and w.workspace.fullscreen_window.class ~= SATTY) then
+        return
+    end
+    hl.dispatch(hl.dsp.window.fullscreen_state({
+        internal = had.internal, client = had.client, action = "set",
+        window = "address:" .. had.address,
+    }))
+end
+
 hl.on("window.close", function(w)
     if not w or w.class ~= SATTY then return end
     satty_open = math.max(0, satty_open - 1)
     if satty_open > 0 then return end
+    -- Not here: satty still holds the workspace's fullscreen until it is
+    -- unmapped, and unmapping undid the workspace's side of it (Firefox
+    -- thought itself fullscreen but stayed tiled, the bar over it).
+    satty_give_back = hl.timer(give_fullscreen_back, { timeout = 1, type = "oneshot" })
     -- Held in satty_restore so the collector cannot take it before it fires.
     satty_restore = hl.timer(function()
         if satty_open == 0 then window_fades(true) end
