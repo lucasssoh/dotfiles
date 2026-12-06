@@ -192,8 +192,19 @@ local function apply_bg(bg, color_override)
         "NvimTreeWinSeparator",
     }
 
+    -- Only the background changes: setting { bg = color } alone wiped the
+    -- group's fg too, which turned the tree's separator white and showed
+    -- the `~` it hides with NvimTreeEndOfBuffer.
     for _, group in ipairs(groups) do
-        vim.api.nvim_set_hl(0, group, { bg = color })
+        local attrs = vim.api.nvim_get_hl(0, { name = group, link = false })
+        -- nvim-tree links its groups to the base ones only when it finds
+        -- them empty, often after this has run: take the base fg here.
+        if not attrs.fg and group:find("^NvimTree") then
+            local base = vim.api.nvim_get_hl(0, { name = group:sub(9), link = false })
+            attrs.fg = base.fg
+        end
+        attrs.bg = color
+        vim.api.nvim_set_hl(0, group, attrs)
     end
 end
 
