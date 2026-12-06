@@ -12,6 +12,7 @@ The `config-nvim` unit, when adopted: `init.lua`, `lua/`, `ftplugin/`, `colors/`
 | Live Markdown preview | `Alt + P` opens a GTK 4 window that updates block by block, maths included |
 | Python | Pyright completion and diagnostics, plus Ruff linting. |
 | Git | The line under the cursor shows who changed it last. Lines changed since the last commit are coloured in the line numbers |
+| Keys on screen | The status line shows your last commands for 2 s, the one being typed in the mode's colour. In insert mode, only special keys such as `Esc` or `CR` |
 | PlantUML | Highlighting, linting, completion, and a live preview window. `:PumlFromJava` draws a class diagram from Java sources, and `:PumlExport` exports it |
 
 Without `plantuml-lsp`, PlantUML has no completion. Without MathJax, the preview shows maths as TeX.

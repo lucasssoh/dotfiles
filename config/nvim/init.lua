@@ -13,6 +13,11 @@ vim.opt.termguicolors = true
 vim.opt.mouse = "n"
 vim.opt.paste = false
 vim.opt.cursorline = true
+-- Les touches tapées s'affichent dans lualine (lua/keys_shown.lua), qui
+-- lit la commande en attente dans 'showcmd' : on la garde, mais envoyée
+-- dans la barre, où lualine ne l'affiche pas.
+vim.opt.showcmd = true
+vim.opt.showcmdloc = "statusline"
 
 vim.opt.clipboard = "unnamedplus"
 

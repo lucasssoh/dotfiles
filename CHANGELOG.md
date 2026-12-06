@@ -6,11 +6,13 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 
 ### Added
 - **Neovim:** the line under the cursor shows who changed it last, and the lines changed since the last commit are coloured in the line numbers.
+- **Neovim:** the status line shows your last commands for 2 s, the one being typed in the mode's colour.
 
 ### Changed
 - **Glass:** the drawers, side sheets, notifications and key sheet are clear glass: no tint of their own, only the blurred desktop and a thin edge, even on every side.
 - **Glass:** a lighter blur again, just past readable. In dark mode it keeps the colours of what is behind instead of darkening them.
 - **Neovim:** the file tree opens on the right, the open files' tabs line up against it, and windows are split by dotted lines.
+- **Neovim:** a plainer status line on the tab line's background, with the command line under it. A selection is counted as `3l 9w 66c`, in every file.
 
 ### Fixed
 - **Neovim:** on the shell's background, the file tree's separator is no longer white and its empty lines no longer show `~`.

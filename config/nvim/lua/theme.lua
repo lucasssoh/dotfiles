@@ -229,6 +229,11 @@ local function apply_theme(name, bg, scheme)
     -- of them (bufferline, coucou) rebuild their groups from that event.
     vim.cmd("doautocmd ColorScheme")
     apply_bg(active_bg, synced_background())
+    -- lualine's theme (plugins/lualine.lua) sits on Normal's background,
+    -- which apply_bg may just have replaced: rebuild it on the final one.
+    if package.loaded["lualine"] then
+        pcall(require("lualine").setup)
+    end
 end
 
 local function save_theme(name, bg, scheme)
@@ -395,6 +400,13 @@ vim.api.nvim_create_autocmd("VimEnter", {
     once = true,
     callback = function()
         apply_bg(saved_bg, synced_background())
+        -- lualine built its theme when the colorscheme loaded, before
+        -- bufferline had defined the fill it borrows: build it again now.
+        vim.schedule(function()
+            if package.loaded["lualine"] then
+                pcall(require("lualine").setup)
+            end
+        end)
         follow_system(saved_scheme == "auto")
         follow_palette()
     end,
