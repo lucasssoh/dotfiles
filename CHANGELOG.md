@@ -4,6 +4,9 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 
 ## Unreleased
 
+### Changed
+- **Screenshot:** the shot sits back from the screen's edges, with the toolbars in the bands around it, so it no longer looks like the window it took. Its corners follow `radius` in `bar.json`.
+
 ### Fixed
 - **Screenshot:** a window in fullscreen, Firefox in F11 for instance, is fullscreen again once Screenshot closes.
 

@@ -7,11 +7,22 @@
    behind each toolbar (packaging/satty/satty-glass.patch); this sheet
    draws the veil and the edge on top of it.
 
-   The toolbars' radius is 18px. The patch cuts its blur to the same
-   radius (RADIUS in glass.rs): change one, change the other.
+   The radii here are the `wide` ones: coucou-shell's satty build scales
+   them to bar.json's radius, over this sheet (packaging/satty/
+   satty-frame.patch, corners.rs). Change a radius here, change it there.
    ============================================================ */
 
 .outer_box, .inner_box { background-color: #000000; }
+
+/* In fullscreen the image steps back: bands all around, the toolbars in
+   them, so satty is never taken for the window it captured. The bands are
+   wide enough for the toolbars (14px margin + 46px) and the toast. */
+window.fullscreen .board-frame { margin: 76px 48px; }
+window.fullscreen .board {
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.16),
+        0 12px 40px rgba(0, 0, 0, 0.6);
+}
 
 .toolbar {
     font-family: "MiSans Latin", "MiSans", sans-serif;

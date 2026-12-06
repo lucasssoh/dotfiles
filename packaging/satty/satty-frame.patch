@@ -1,0 +1,149 @@
+diff --git a/src/corners.rs b/src/corners.rs
+new file mode 100644
+index 0000000..b99553e
+--- /dev/null
++++ b/src/corners.rs
+@@ -0,0 +1,72 @@
++//! The shell's corner radius, and the image framed in fullscreen.
++//!
++//! coucou-shell patch, not upstream. Every corner of coucou-shell follows
++//! bar.json's `radius`, which restart-quickshell-bar.sh copies to
++//! ~/.config/hypr/bar-radius (none 0 … wide 36). overrides.css holds the
++//! `wide` values; this scales them, over it, like Prisme and Roue do.
++//!
++//! In fullscreen the image steps back from the screen's edges: bands all
++//! around (`.board-frame`'s margin in overrides.css), the toolbars in them,
++//! so satty is never mistaken for the window it captured.
++
++use relm4::gtk::{self, gdk};
++use std::sync::OnceLock;
++
++/// The radius in bar-radius, over `wide` (36). Round without the file.
++fn roundness() -> f32 {
++    static ROUNDNESS: OnceLock<f32> = OnceLock::new();
++    *ROUNDNESS.get_or_init(|| {
++        std::env::var("HOME")
++            .ok()
++            .and_then(|h| {
++                std::fs::read_to_string(std::path::Path::new(&h).join(".config/hypr/bar-radius")).ok()
++            })
++            .and_then(|t| t.trim().parse::<f32>().ok())
++            .map(|r| (r / 36.0).clamp(0.0, 1.0))
++            .unwrap_or(1.0)
++    })
++}
++
++/// A radius given at `wide`, at the shell's radius.
++pub fn round(r: f32) -> f32 {
++    r * roundness()
++}
++
++/// The corners, over overrides.css. KEEP IN STEP with its radii, which are
++/// the `wide` ones.
++pub fn apply(display: &gdk::Display) {
++    let r = round;
++    let css = format!(
++        ".toolbar {{ border-radius: {:.1}px; }}\n\
++         .toolbar button, .toolbar spinbutton, .toolbar entry {{ border-radius: {:.1}px; }}\n\
++         .toolbar-bottom > button.toggle:not(.text-button) {{ border-radius: {:.1}px; }}\n\
++         .toast {{ border-radius: {:.1}px; }}\n\
++         .toast-icon {{ border-radius: {:.1}px; }}\n\
++         .board {{ border-radius: {:.1}px; }}\n",
++        r(18.0),
++        r(11.0),
++        r(9.0),
++        r(14.0),
++        r(8.0),
++        r(18.0),
++    );
++    let provider = gtk::CssProvider::new();
++    provider.load_from_data(&css);
++    gtk::style_context_add_provider_for_display(display, &provider, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
++}
++
++/// Wraps the board's drawing area in a frame of the image's proportions,
++/// so the area is exactly the image fitted: its corners, rim and shadow
++/// (`.board` in overrides.css) are the image's.
++pub fn frame(area: &impl gtk::prelude::IsA<gtk::Widget>, width: i32, height: i32) -> gtk::AspectFrame {
++    use gtk::prelude::*;
++    let ratio = if height > 0 { width as f32 / height as f32 } else { 1.0 };
++    let frame = gtk::AspectFrame::new(0.5, 0.5, ratio, false);
++    frame.add_css_class("board-frame");
++    frame.set_hexpand(true);
++    frame.set_vexpand(true);
++    area.add_css_class("board");
++    area.set_overflow(gtk::Overflow::Hidden);
++    frame.set_child(Some(area));
++    frame
++}
+diff --git a/src/glass.rs b/src/glass.rs
+index ba07497..55f2e09 100644
+--- a/src/glass.rs
++++ b/src/glass.rs
+@@ -9,9 +9,9 @@
+ 
+ use relm4::gtk::{self, glib, graphene, gsk, prelude::*, subclass::prelude::*};
+ 
+-/// Corner radius of the toolbars, in px. KEEP IN STEP with `.toolbar`'s
+-/// border-radius in ~/.config/satty/overrides.css: GTK gives a widget no
+-/// way to read its CSS radius back.
++/// Corner radius of the toolbars at `wide`, in px. KEEP IN STEP with
++/// `.toolbar`'s border-radius in corners.rs: GTK gives a widget no way to
++/// read its CSS radius back.
+ const RADIUS: f32 = 18.0;
+ /// Blur radius of the backdrop, in px.
+ const BLUR: f64 = 16.0;
+@@ -84,7 +84,7 @@ mod imp {
+                 return;
+             }
+ 
+-            let radius = RADIUS.min(bounds.height().min(bounds.width()) / 2.0);
++            let radius = crate::corners::round(RADIUS).min(bounds.height().min(bounds.width()) / 2.0);
+             let pad = (BLUR * 2.0) as f32;
+             let reach = graphene::Rect::new(
+                 bounds.x() - pad,
+diff --git a/src/main.rs b/src/main.rs
+index 9a66dc9..c314ee3 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -25,6 +25,7 @@ use ui::toolbars::{StyleToolbar, StyleToolbarInput, ToolsToolbar, ToolsToolbarIn
+ use xdg::BaseDirectories;
+ 
+ mod configuration;
++mod corners;
+ mod femtovg_area;
+ mod glass;
+ mod icons;
+@@ -211,6 +212,8 @@ impl App {
+                         gtk::STYLE_PROVIDER_PRIORITY_USER,
+                     );
+                 }
++                // coucou-shell: the shell's corner radius, over overrides.css.
++                corners::apply(&display);
+             }
+             None => eprintln!("Cannot apply style"),
+         }
+diff --git a/src/sketch_board.rs b/src/sketch_board.rs
+index 56884b6..5045d13 100644
+--- a/src/sketch_board.rs
++++ b/src/sketch_board.rs
+@@ -1371,6 +1371,7 @@ impl Component for SketchBoard {
+             last_saved_filepath: RefCell::new(None),
+         };
+ 
++        let (image_width, image_height) = (image.width(), image.height());
+         let area = &mut model.renderer;
+         area.init(
+             sender.input_sender().clone(),
+@@ -1381,6 +1382,11 @@ impl Component for SketchBoard {
+ 
+         let widgets = view_output!();
+ 
++        // coucou-shell: the area in a frame of the image's proportions
++        // (see corners.rs).
++        root.remove(&model.renderer);
++        root.append(&crate::corners::frame(&model.renderer, image_width, image_height));
++
+         model.im_context.set_client_widget(Some(&model.renderer));
+         model.im_context.set_use_preedit(true);
+ 
