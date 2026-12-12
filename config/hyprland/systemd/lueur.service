@@ -1,0 +1,17 @@
+# Lueur: external screens' settings over DDC/CI, behind the bar's Balise
+# drawer. It opens the screens' I²C buses (the session's ACL from ddcutil's
+# udev rule, no root) and talks to the bar over $XDG_RUNTIME_DIR/lueur.sock.
+# Idle, it sleeps in poll(2); a screen plugged in wakes it.
+[Unit]
+Description=Lueur — external screens' settings over DDC/CI
+After=hyprland-session.target
+PartOf=hyprland-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/lueur
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=hyprland-session.target

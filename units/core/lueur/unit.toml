@@ -1,0 +1,23 @@
+name     = "lueur"
+layer    = "core"
+summary  = "External screens' brightness, colours and input from the bar, over DDC/CI"
+requires = ["hyprland"]
+
+# stable: the RPM from the coucou-shell repo, same version as the release.
+# edge:   built locally from config/hyprland/lueur-src with the build deps.
+[binaries]
+rpm    = "lueur"
+source = "config/hyprland/lueur-src"
+bins   = ["lueur"]
+
+[packages]
+# ddcutil brings the udev rule that opens the screens' I²C buses to the
+# session; libddcutil is the library Lueur links.
+dnf   = ["ddcutil", "libddcutil"]
+build = ["rust", "cargo", "libddcutil-devel"]
+
+[links]
+"config/hyprland/systemd/lueur.service" = "~/.config/systemd/user/lueur.service"
+
+[services]
+user = ["lueur"]

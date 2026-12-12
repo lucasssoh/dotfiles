@@ -1,0 +1,20 @@
+[package]
+name = "lueur"
+version = "0.1.0"
+edition = "2021"
+description = "External screens' settings over DDC/CI, behind coucou-shell's bar"
+license = "GPL-3.0-or-later"
+
+# Same shape as Manette: one thread blocked in poll(2) on the socket, its
+# clients and the kernel's uevents, JSON lines both ways. The DDC/CI work
+# (100–200 ms a call) runs on a second thread, the only one that touches
+# libddcutil, linked directly (libddcutil-devel to build, libddcutil to run).
+[dependencies]
+libc = "0.2"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+panic = "abort"

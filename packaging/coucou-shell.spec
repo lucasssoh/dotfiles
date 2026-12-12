@@ -25,6 +25,7 @@ BuildRequires:  gcc
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(gtk4-layer-shell-0)
 BuildRequires:  pkgconfig(mpv)
+BuildRequires:  libddcutil-devel
 
 %description
 coucou-shell's binaries. Install cc-pkg-mng, then run `cc-pkg-mng init`.
@@ -69,6 +70,15 @@ Summary:        Gamepad daemon for coucou-shell
 The daemon behind the controller popup of coucou-shell's bar: it notices
 gamepads as they arrive and opens the popup on the Guide button.
 
+%package -n lueur
+Summary:        External screens' settings for coucou-shell
+Requires:       ddcutil
+Requires:       libddcutil
+
+%description -n lueur
+The daemon behind the external screens in coucou-shell's Balise drawer:
+brightness, contrast, colour preset, warmth and input over DDC/CI.
+
 %package -n pouls
 Summary:        System figures for coucou-shell
 
@@ -109,7 +119,7 @@ own files, played full screen by mpv.
 %autosetup
 
 %build
-for crate in crates/cc-pkg-mng config/hyprland/roue-src config/hyprland/prisme-src config/hyprland/balise-src config/hyprland/manette-src config/hyprland/pouls-src config/hyprland/programme-src config/hyprland/sesame-src config/hyprland/antenne-src; do
+for crate in crates/cc-pkg-mng config/hyprland/roue-src config/hyprland/prisme-src config/hyprland/balise-src config/hyprland/manette-src config/hyprland/lueur-src config/hyprland/pouls-src config/hyprland/programme-src config/hyprland/sesame-src config/hyprland/antenne-src; do
     cargo build --release --locked --manifest-path "$crate/Cargo.toml" --target-dir target
 done
 
@@ -120,6 +130,7 @@ install -Dm755 target/release/prisme           %{buildroot}%{_bindir}/prisme
 install -Dm755 target/release/wallpaper-filter %{buildroot}%{_bindir}/wallpaper-filter
 install -Dm755 target/release/balise           %{buildroot}%{_bindir}/balise
 install -Dm755 target/release/manette          %{buildroot}%{_bindir}/manette
+install -Dm755 target/release/lueur            %{buildroot}%{_bindir}/lueur
 install -Dm755 target/release/pouls            %{buildroot}%{_bindir}/pouls
 install -Dm755 target/release/programme        %{buildroot}%{_bindir}/programme
 install -Dm755 target/release/sesame           %{buildroot}%{_bindir}/sesame
@@ -145,6 +156,10 @@ install -Dm755 target/release/antenne          %{buildroot}%{_bindir}/antenne
 %files -n manette
 %license LICENSE
 %{_bindir}/manette
+
+%files -n lueur
+%license LICENSE
+%{_bindir}/lueur
 
 %files -n pouls
 %license LICENSE
