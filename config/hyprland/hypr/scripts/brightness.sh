@@ -44,6 +44,12 @@ case "${1:-}" in
     *) echo "usage: ${0##*/} up|down" >&2; exit 2 ;;
 esac
 
+# On an external screen that answers DDC/CI, the bar steps that screen's own
+# brightness through Lueur and shows it; nothing more to do here.
+if [ "$(quickshell ipc -c bar call bar externalBrightness "$direction" 2>/dev/null)" = yes ]; then
+    exit 0
+fi
+
 if [ "$direction" = up ]; then
     brightnessctl -q set "${STEP}%+"
 else
