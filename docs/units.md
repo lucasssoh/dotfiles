@@ -22,6 +22,7 @@ coucou-shell is installed as **units**, in three layers:
 | `bar` | The bar and its drawers, notifications, Veille, the screenshot tools, the clipboard history, the font viewer | [The bar](bar/index.md), [Screenshot](tools/screenshot.md), [font viewer](tools/fontview.md) |
 | `pouls` | The bar's figures, the charger and the charge policy | [Metrics](bar/metrics.md), [power](bar/power.md) |
 | `balise` | Wi-Fi, Bluetooth and Ethernet behind the bar | [Balise](bar/balise.md) |
+| `lueur` | External screens' brightness and colours, over DDC/CI | [Balise](bar/balise.md#external-screens) |
 | `roue` | The radial wheels | [Roue](tools/roue.md) |
 | `prisme` | The wallpaper picker | [Prisme](tools/prisme.md) |
 | `manette` | Game controllers and their menu | [Manette](tools/manette.md) |
