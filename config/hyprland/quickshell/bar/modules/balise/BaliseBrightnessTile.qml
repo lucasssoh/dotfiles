@@ -13,15 +13,27 @@ import "../../services"
 // Drag or scroll to set, through OsdState.setBrightness (brightnessctl,
 // one call in flight); OsdState.brightness, which the keys also keep
 // current, is what it shows. HDR locks it: greyed, "HDR", no input.
+//
+// On an external screen (`external`, a LueurState display) the same tile
+// sets the screen's own brightness over DDC/CI through Lueur instead, and
+// HDR does not lock it.
 Rectangle {
     id: tile
 
     property bool hdrActive: false
     property int revealIndex: 0
+    property var external: null
 
     RevealPop { item: tile; index: tile.revealIndex }
 
-    readonly property real level: OsdState.brightness
+    readonly property bool locked: tile.hdrActive && !tile.external
+    readonly property real level: tile.external ? (tile.external.brightness || 0) / 100 : OsdState.brightness
+
+    function setLevel(v) {
+        const clamped = Math.max(0, Math.min(1, v));
+        if (tile.external) LueurState.set(tile.external.id, "brightness", Math.round(clamped * 100));
+        else OsdState.setBrightness(clamped);
+    }
 
     radius: IslandStyle.tileRadius
     color: DrawerTheme.cardRaised
@@ -33,10 +45,12 @@ Rectangle {
     Connections {
         target: BaliseState
         function onPanelOpenChanged() {
-            if (BaliseState.panelOpen) OsdState.readBrightness();
+            if (!BaliseState.panelOpen) return;
+            if (tile.external) LueurState.refresh();
+            else OsdState.readBrightness();
         }
     }
-    Component.onCompleted: OsdState.readBrightness()
+    Component.onCompleted: if (!tile.external) OsdState.readBrightness()
 
     // The fill is a FULL tile-shaped rectangle in the fill colour, of
     // which only the bottom slice shows -- the clip is the level. That
@@ -51,7 +65,7 @@ Rectangle {
         id: fill
         anchors.bottom: parent.bottom
         width: parent.width
-        height: tile.hdrActive ? 0 : parent.height * Math.max(0, Math.min(1, tile.level))
+        height: tile.locked ? 0 : parent.height * Math.max(0, Math.min(1, tile.level))
         clip: true
         Behavior on height { enabled: !drag.pressed; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
@@ -94,7 +108,7 @@ Rectangle {
         font.hintingPreference: Font.PreferNoHinting
         text: ""   // mgc sun
         // Dark while the fill covers it, light on the bare track below it.
-        color: tile.hdrActive ? DrawerTheme.secondary
+        color: tile.locked ? DrawerTheme.secondary
              : (fill.height >= tile.height - sun.y ? DrawerTheme.onInk : DrawerTheme.primary)
         font.family: Fonts.iconMingcute
         font.pixelSize: 20
@@ -106,9 +120,9 @@ Rectangle {
         anchors.topMargin: 12
         renderType: Text.QtRendering
         font.hintingPreference: Font.PreferNoHinting
-        text: tile.hdrActive ? "HDR" : Math.round(tile.level * 100)
+        text: tile.locked ? "HDR" : Math.round(tile.level * 100)
         // On the dark track, or on the white fill once it reaches the top.
-        color: tile.hdrActive ? DrawerTheme.secondary
+        color: tile.locked ? DrawerTheme.secondary
              : (fill.height > parent.height - 36 ? DrawerTheme.onInk : DrawerTheme.primary)
         font.family: Fonts.ui
         font.pixelSize: 13
@@ -119,11 +133,11 @@ Rectangle {
     MouseArea {
         id: drag
         anchors.fill: parent
-        enabled: !tile.hdrActive
-        cursorShape: tile.hdrActive ? Qt.ArrowCursor : Qt.PointingHandCursor
-        function apply(my) { OsdState.setBrightness((height - my) / height); }
+        enabled: !tile.locked
+        cursorShape: tile.locked ? Qt.ArrowCursor : Qt.PointingHandCursor
+        function apply(my) { tile.setLevel((height - my) / height); }
         onPressed: (m) => apply(m.y)
         onPositionChanged: (m) => { if (pressed) apply(m.y); }
-        onWheel: (w) => OsdState.setBrightness(tile.level + (w.angleDelta.y > 0 ? 0.05 : -0.05))
+        onWheel: (w) => tile.setLevel(tile.level + (w.angleDelta.y > 0 ? 0.05 : -0.05))
     }
 }

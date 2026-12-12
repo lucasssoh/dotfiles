@@ -95,6 +95,11 @@ Item {
         }
     }
 
+    Connections {
+        target: BaliseState
+        function onPageRequested(page) { root.goTo(page); }
+    }
+
     // Detail page (third slice) -- `detailId` is whatever uniquely
     // identifies the row (ssid / bluetooth device path / wired device
     // path), looked up LIVE against the matching array below rather than
@@ -301,6 +306,13 @@ Item {
 
     readonly property bool screenAdjustable: OsdState.backlightPath !== ""
         && !!root.monitor && /^(eDP|LVDS|DSI)/.test(root.monitor.name)
+
+    // The external screen this drawer is on, when it answers DDC/CI
+    // (Lueur, see services/LueurState.qml): the brightness tile then sets
+    // the screen itself, and a row opens its own settings.
+    readonly property var externalScreen: root.monitor ? LueurState.displayOn(root.monitor.name) : null
+    readonly property bool externalDimmable: !!root.externalScreen
+        && root.externalScreen.brightness !== null && root.externalScreen.brightness !== undefined
 
     // ---- hero card + tile subtitles (mockup-derived layout, see this
     // file's header) ------------------------------------------------------
@@ -548,10 +560,13 @@ Item {
         property int revealIndex: 0
         RevealPop { item: arow; index: arow.revealIndex }
         required property string title
+        property string subtitle: ""
         property string glyph: ""
+        property string glyphFont: Fonts.iconMingcute
+        property bool chevron: false
         signal activated()
 
-        height: 50
+        height: arow.subtitle !== "" ? 58 : 50
         radius: IslandStyle.round(20)
         // Same glass edge every other block in this bar now carries --
         // see GlassCard.qml. Only the block itself goes through the lens;
@@ -577,20 +592,54 @@ Item {
             anchors.leftMargin: 16
             anchors.verticalCenter: parent.verticalCenter
             glyph: arow.glyph
+            glyphFont: arow.glyphFont
             accent: root.accent
         }
 
-        Text {
+        Column {
             anchors.left: arow.glyph !== "" ? arowBadge.right : parent.left
             anchors.leftMargin: arow.glyph !== "" ? 12 : 16
+            anchors.right: arowChevron.visible ? arowChevron.left : parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+
+            Text {
+                width: parent.width
+                renderType: Text.QtRendering
+                font.hintingPreference: Font.PreferNoHinting
+                text: arow.title
+                color: DrawerTheme.primary
+                font.family: Fonts.ui
+                font.pixelSize: 13   // matches ToggleRow and DrawerTile
+                font.weight: Font.Medium
+                elide: Text.ElideRight
+            }
+            Text {
+                width: parent.width
+                visible: arow.subtitle !== ""
+                renderType: Text.QtRendering
+                font.hintingPreference: Font.PreferNoHinting
+                text: arow.subtitle
+                color: DrawerTheme.secondary
+                font.family: Fonts.ui
+                font.pixelSize: 12
+                elide: Text.ElideRight
+            }
+        }
+
+        Text {
+            id: arowChevron
+            visible: arow.chevron
+            anchors.right: parent.right
+            anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
             renderType: Text.QtRendering
             font.hintingPreference: Font.PreferNoHinting
-            text: arow.title
-            color: DrawerTheme.primary
+            text: "›"
+            color: DrawerTheme.secondary
             font.family: Fonts.ui
-            font.pixelSize: 13   // matches ToggleRow and DrawerTile
-            font.weight: Font.Medium
+            font.pixelSize: 17
         }
 
         MouseArea {
@@ -673,7 +722,8 @@ Item {
                 id: connGrid
                 width: parent.width
                 height: connLeft.implicitHeight
-                readonly property bool withTile: root.brightnessLayout === "tile" && root.screenAdjustable
+                readonly property bool withTile: root.brightnessLayout === "tile"
+                    && (root.screenAdjustable || root.externalDimmable)
 
                 Column {
                     id: connLeft
@@ -735,6 +785,7 @@ Item {
                     height: connLeft.height
                     revealIndex: 4
                     hdrActive: root.hdrActive
+                    external: root.screenAdjustable ? null : root.externalScreen
                 }
             }
             // No "SYSTEM" label either: with every control on one page it
@@ -796,11 +847,24 @@ Item {
             // what it does not do (see AppearanceState.qml's header: the
             // bar's own ink comes from the wallpaper, and Qt apps are
             // knowingly not covered).
+            // The external screen's own settings, on a screen Lueur reaches.
+            ActionRow {
+                visible: !!root.externalScreen
+                width: parent.width
+                title: root.externalScreen ? root.externalScreen.name : ""
+                subtitle: root.externalScreen && root.externalScreen.preset ? root.externalScreen.preset : ""
+                glyph: "\uE11D"   // lu-monitor
+                glyphFont: Fonts.iconLucide
+                chevron: true
+                revealIndex: 10
+                onActivated: root.goTo("screen-detail")
+            }
+
             ToggleRow {
                 width: parent.width
                 title: "Dark mode"
                 glyph: "\uEAAC"   // mgc brightness (half-lit sun, the contrast idiom)
-                revealIndex: 10
+                revealIndex: 11
                 // The scope, not a restatement of the title: GTK apps (via
                 // gtk-theme and the portal's color-scheme, which browsers
                 // and Electron apps follow too), and knowingly not Qt.
@@ -813,7 +877,7 @@ Item {
                     width: parent.width
                     title: "Screenshot"
                     glyph: "\uEB08"   // mgc camera
-                    revealIndex: 11
+                    revealIndex: 12
                     onActivated: BaliseState.triggerScreenshot()
                 }
             }
@@ -916,6 +980,14 @@ Item {
         }
     }
 
+    Component {
+        id: screenPage
+        BaliseScreenPage {
+            screen: root.externalScreen
+            onBackRequested: root.goHome()
+        }
+    }
+
     // Two page layers that slide past each other horizontally -- asked
     // for explicitly: the DRAWER animation (this Item's own height
     // growing out of the island) is reserved for opening and closing
@@ -984,6 +1056,7 @@ Item {
         case "bluetooth": return bluetoothPage;
         case "ethernet": return ethernetPage;
         case "wifi-detail": case "bt-detail": case "eth-detail": return detailPage;
+        case "screen-detail": return screenPage;
         default: return homePage;
         }
     }

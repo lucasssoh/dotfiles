@@ -385,6 +385,19 @@ ShellRoot {
         function pokeBrightness(): void {
             OsdState.pokeBrightness();
         }
+        // The brightness keys, asked first by hypr/scripts/brightness.sh:
+        // on an external screen Lueur reaches, a step of that screen's own
+        // brightness, shown on the popup ("yes"); anywhere else "no", and
+        // the script sets the laptop's backlight as before.
+        function externalBrightness(direction: string): string {
+            const mon = Hyprland.focusedMonitor;
+            const d = mon ? LueurState.displayOn(mon.name) : null;
+            if (!d || d.brightness === null || d.brightness === undefined) return "no";
+            const v = Math.max(0, Math.min(100, d.brightness + (direction === "up" ? 5 : -5)));
+            LueurState.set(d.id, "brightness", v);
+            OsdState.show("brightness", v / 100, false);
+            return "yes";
+        }
         // Preview the low-battery alert on demand -- there's no real
         // battery to trigger it on a desktop. Bypasses the actual
         // UPower state/tier tracking entirely (see
@@ -512,6 +525,12 @@ ShellRoot {
         // shape: `qs -c bar ipc call bar toggleBalise`.
         function toggleBalise(): void {
             BaliseState.togglePanel(Quickshell.screens[0]);
+        }
+        // A page of the open drawer: "wifi", "bluetooth", "ethernet",
+        // "screen-detail" (an external screen's settings, through Lueur).
+        // `qs -c bar ipc call bar baliseGoTo screen-detail`.
+        function baliseGoTo(page: string): void {
+            BaliseState.pageRequested(page);
         }
         // Same reasoning as toggleBalise directly above, for the same
         // reason: the power drawer opens by clicking the Battery module

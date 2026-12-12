@@ -64,6 +64,13 @@ steps = ["ipc bar toggleBalise", "wait 1.4"]
 after = ["ipc bar toggleBalise", "wait 0.8"]
 
 [[scene]]
+name = "balise-screen"
+doc = "docs/bar/balise.md"
+crop = [1120, 0, 800, 500]
+steps = ["ipc bar toggleBalise", "wait 1.4", "ipc bar baliseGoTo screen-detail", "wait 1.2"]
+after = ["ipc bar toggleBalise", "wait 0.8"]
+
+[[scene]]
 name = "mixer"
 doc = "docs/bar/mixer.md"
 crop = [960, 0, 960, 600]

@@ -83,6 +83,9 @@ Singleton {
     property bool textInputActive: false
 
     property bool panelOpen: false
+    // A page of the drawer asked for from outside (IPC: the screenshot
+    // scenes); BaliseHome.qml goes there.
+    signal pageRequested(string page)
     property var activeScreen: null
 
     function togglePanel(screen) {
