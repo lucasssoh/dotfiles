@@ -460,7 +460,8 @@ impl Service {
                     .collect();
                 let _ = store::write_json(&self.store.paths.data.join("ade.json"), &snapshot);
                 self.ade = Some(snapshot);
-                if !tell.is_empty() {
+                // Paused, Programme only shows the timetable: nothing rings.
+                if !tell.is_empty() && !self.plan.paused {
                     let title = if self.fr() { "Programme · emploi du temps" } else { "Programme · timetable" };
                     self.notify(title, &tell.join("\n"), &[], None);
                 }

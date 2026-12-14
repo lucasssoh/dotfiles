@@ -1,6 +1,6 @@
 [package]
 name = "programme"
-version = "2.2.0"
+version = "2.3.0"
 edition = "2021"
 description = "Study agenda behind coucou-shell's Programme drawer"
 license = "GPL-3.0-or-later"

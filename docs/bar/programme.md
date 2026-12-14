@@ -31,6 +31,8 @@ A notification also comes:
 - the evening before, with tomorrow's sessions;
 - when a course of today or tomorrow is cancelled or moved.
 
+`programme pause` keeps only the timetable: no session is planned, and nothing rings, not even a moved course. `programme resume` plans again.
+
 ## The drawer
 
 A panel down the left edge of the screen ([how it sits](island.md#its-look)).

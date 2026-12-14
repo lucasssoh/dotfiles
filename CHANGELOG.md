@@ -8,6 +8,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 - **Balise:** on an external screen that supports DDC/CI, the brightness keys and the slider set the screen itself, and the screen's row opens its warmth, colour preset and Turn off. It comes with the new `lueur` unit.
 
 ### Changed
+- **Programme:** paused, it only shows the timetable: no notification comes, not even for a cancelled or moved course.
 - **Screenshot:** the shot sits back from the screen's edges, with the toolbars in the bands around it, so it no longer looks like the window it took. Its corners follow `radius` in `bar.json`.
 
 ### Fixed
