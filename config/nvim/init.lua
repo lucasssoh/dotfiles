@@ -71,7 +71,7 @@ require("float")
 -- PLUGINS (LAZY.NVIM)
 -- =======================
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
     vim.fn.system({ "git", "clone", "--filter=blob:none", "https://github.com/folke/lazy.nvim.git", "--branch=stable", lazypath })
 end
 vim.opt.rtp:prepend(lazypath)
@@ -89,7 +89,7 @@ require("lazy").setup({
 -- =======================
 -- RELOAD
 -- =======================
-vim.api.nvim_create_user_command("ReloadConfig", function()
-    dofile(vim.fn.stdpath("config") .. "/init.lua")
-    print("Config reloaded!")
-end, {})
+-- Relancer init.lua sur place ne recharge pas les plugins : lazy.nvim ne
+-- gère pas un second setup(). :restart (ou ZR) relance Neovim et rouvre
+-- fenêtres et buffers ; ReloadConfig n'en reste que l'ancien nom.
+vim.api.nvim_create_user_command("ReloadConfig", "restart", { desc = "Restart Neovim, keeping windows and buffers" })

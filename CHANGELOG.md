@@ -9,6 +9,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 
 ### Changed
 - **Programme:** paused, it only shows the timetable: no notification comes, not even for a cancelled or moved course.
+- **Neovim:** `:ReloadConfig` restarts Neovim, keeping windows and buffers. OmniSharp is no longer installed.
 - **Screenshot:** the shot sits back from the screen's edges, with the toolbars in the bands around it, so it no longer looks like the window it took. Its corners follow `radius` in `bar.json`.
 
 ### Fixed

@@ -56,11 +56,12 @@ return {
 
         require("mason").setup({})
         require("mason-lspconfig").setup({
-            -- omnisharp needs the .NET SDK on PATH (dotnet) to run --
-            -- already true on this machine. No custom handler needed, same
-            -- as ts_ls/pyright/clangd: default_setup covers it, unlike
-            -- jdtls which needs its own workspace/lombok wiring below.
-            ensure_installed = {"jdtls", "ts_ls", "pyright", "ruff", "lua_ls", "clangd", "omnisharp"},
+            -- No custom handler needed for these: default_setup covers them,
+            -- unlike jdtls which needs its own workspace/lombok wiring below.
+            -- omnisharp is out: there is no .NET SDK (dotnet) on this machine,
+            -- and Mason's registry entry for it is broken anyway (v2.0.0 no
+            -- longer ships the omnisharp-linux-x64-net6.0.zip it downloads).
+            ensure_installed = {"jdtls", "ts_ls", "pyright", "ruff", "lua_ls", "clangd"},
             handlers = { lsp_zero.default_setup, jdtls = lsp_zero.noop },
             -- mason-lspconfig v2 ignores `handlers` and vim.lsp.enable()s
             -- every installed server itself, so the noop above no longer
