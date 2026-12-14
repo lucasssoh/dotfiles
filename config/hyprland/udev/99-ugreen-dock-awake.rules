@@ -1,0 +1,14 @@
+# UGREEN USB-C dock: keep its USB hubs awake.
+#
+# The dock's USB side is a chain of Genesys Logic hubs: 05e3:0610 (USB 2)
+# with two 05e3:0608 behind it, and 05e3:0625 (USB 3). Linux autosuspends
+# idle hubs, and these miss their remote wakeup: a receiver plugged in
+# while the hub sleeps is never reported. Seen on 2026-12-13 after the dock
+# dropped and came back: the keyboard and mouse dongles stayed dead until
+# something opened the hub (lsusb) and it reset itself.
+#
+# Only this dock: the device must be a Genesys hub (05e3) that is, or sits
+# behind, a 0610/0625 at firmware 64.00 -- all the ATTRS keys below match
+# the same ancestor. Other USB devices keep their autosuspend. The dock
+# only runs on mains power, so staying awake costs no battery.
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05e3", ATTRS{idVendor}=="05e3", ATTRS{idProduct}=="0610|0625", ATTRS{bcdDevice}=="6400", TEST=="power/control", ATTR{power/control}="on"

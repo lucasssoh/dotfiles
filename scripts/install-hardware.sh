@@ -248,6 +248,15 @@ else
     info "No battery offering a Fast charge_types here — skipping the fast-charge rule."
 fi
 
+# UGREEN dock: its Genesys hubs stay awake (see the rule's header). Not
+# gated: the dock moves between machines, and on one that never sees it
+# the rule simply never matches. Applied to a dock already plugged in by
+# replaying its add events.
+if install_udev_rule "$DOTFILES_DIR/config/hyprland/udev/99-ugreen-dock-awake.rules"; then
+    sudo udevadm control --reload-rules 2>/dev/null || true
+    sudo udevadm trigger --action=add --subsystem-match=usb --attr-match=idVendor=05e3 2>/dev/null || true
+fi
+
 # NVIDIA UVM device nodes. Gated on an NVIDIA GPU being detected, NOT on
 # the driver being installed: the driver is installed by hand (see
 # hw_notes), usually after this phase has run, and nothing would re-run it

@@ -40,6 +40,10 @@ Listed at the end of the install, to do by hand:
 - the NVIDIA proprietary driver;
 - `i915.enable_dpcd_backlight`, to make the brightness keys work on OLED screens.
 
+## UGREEN dock
+
+The dock's USB hubs never go to sleep, so a keyboard or mouse receiver plugged into it is always seen. Other USB devices still sleep when idle.
+
 ## Measuring power
 
 Run `powertop` or `turbostat` as root. On Meteor Lake, trust `turbostat` over `powertop` for package C-state figures.
