@@ -2,7 +2,7 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). Major releases also get a code name, minor ones their date; patch releases have neither. On the stable channel, `cc-pkg-mng upgrade` moves you from one release to the next.
 
-## Unreleased
+## 3.3.0 (December 14 2026)
 
 ### Added
 - **Balise:** on an external screen that supports DDC/CI, the brightness keys and the slider set the screen itself, and the screen's row opens its warmth, colour preset and Turn off. It comes with the new `lueur` unit.
