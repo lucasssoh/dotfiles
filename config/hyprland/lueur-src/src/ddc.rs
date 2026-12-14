@@ -10,6 +10,7 @@ use std::fs::File;
 use std::io::Write;
 use std::path::PathBuf;
 use std::sync::{Arc, Condvar, Mutex};
+use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
 
@@ -21,6 +22,11 @@ pub const PRESET: u8 = 0x14;
 pub const GAIN_R: u8 = 0x16;
 pub const GAIN_G: u8 = 0x18;
 pub const GAIN_B: u8 = 0x1A;
+/// Some screens (the Mi Monitor) store a level at once but sometimes show
+/// it only after a second write, and say the new value either way. So each
+/// level is written again once the values stop coming.
+const LEVELS: [u8; 5] = [BRIGHTNESS, CONTRAST, GAIN_R, GAIN_G, GAIN_B];
+const ECHO_AFTER: Duration = Duration::from_millis(300);
 pub const INPUT: u8 = 0x60;
 pub const POWER: u8 = 0xD6;
 
@@ -111,13 +117,23 @@ impl Queue {
         self.wake.notify_one();
     }
 
-    fn pop(&self) -> Job {
+    /// The next job, or None once `until` passes with none.
+    fn pop(&self, until: Option<Instant>) -> Option<Job> {
         let mut jobs = self.jobs.lock().unwrap();
         loop {
             if !jobs.is_empty() {
-                return jobs.remove(0);
+                return Some(jobs.remove(0));
             }
-            jobs = self.wake.wait(jobs).unwrap();
+            match until {
+                None => jobs = self.wake.wait(jobs).unwrap(),
+                Some(t) => {
+                    let left = t.saturating_duration_since(Instant::now());
+                    if left.is_zero() {
+                        return None;
+                    }
+                    jobs = self.wake.wait_timeout(jobs, left).unwrap().0;
+                }
+            }
         }
     }
 }
@@ -150,12 +166,14 @@ struct Screen {
     /// Gains (r, g, b) warmth is measured from.
     neutral: Option<(u16, u16, u16)>,
     warmth: u8,
+    /// Levels written since the last echo, to write once more.
+    echo: Vec<(u8, u16)>,
 }
 
 pub fn spawn(queue: Arc<Queue>, replies: Arc<Replies>) {
     std::thread::Builder::new()
         .name("ddc".into())
-        .spawn(move || Worker { screens: Vec::new(), replies, detected: false }.run(queue))
+        .spawn(move || Worker { screens: Vec::new(), replies, detected: false, echo_at: None }.run(queue))
         .expect("spawn the DDC thread");
 }
 
@@ -165,6 +183,7 @@ struct Worker {
     /// The library detects the screens as it starts: only later scans
     /// (a screen plugged or unplugged) ask it to look again.
     detected: bool,
+    echo_at: Option<Instant>,
 }
 
 impl Worker {
@@ -179,7 +198,14 @@ impl Worker {
             ffi::ddca_enable_verify(false);
         }
         loop {
-            match queue.pop() {
+            let Some(job) = queue.pop(self.echo_at) else {
+                self.echo_at = None;
+                for s in &mut self.screens {
+                    s.echo();
+                }
+                continue;
+            };
+            match job {
                 Job::Scan => {
                     self.scan();
                     self.send_displays();
@@ -190,7 +216,10 @@ impl Worker {
                     }
                     self.send_displays();
                 }
-                Job::Set { id, setting } => self.set(&id, setting),
+                Job::Set { id, setting } => {
+                    self.set(&id, setting);
+                    self.echo_at = Some(Instant::now() + ECHO_AFTER);
+                }
             }
         }
     }
@@ -261,7 +290,7 @@ impl Screen {
         let id = if sn.is_empty() { format!("{mfg}-{:04x}", info.product_code) } else { format!("{mfg}-{sn}") };
         let name = if model.is_empty() { mfg.clone() } else { model };
 
-        let mut s = Screen { id, name, connector, dh, caps: HashMap::new(), current: HashMap::new(), neutral: None, warmth: 0 };
+        let mut s = Screen { id, name, connector, dh, caps: HashMap::new(), current: HashMap::new(), neutral: None, warmth: 0, echo: Vec::new() };
         s.read_caps();
         s.read_all();
         s.neutral = load_neutral(&s.id);
@@ -327,10 +356,23 @@ impl Screen {
         if rc != 0 {
             return Err(ffi::rc_name(rc));
         }
+        if LEVELS.contains(&code) {
+            self.echo.retain(|&(c, _)| c != code);
+            self.echo.push((code, value));
+        }
         if let Some(f) = self.current.get_mut(&code) {
             f.value = value;
         }
         Ok(())
+    }
+
+    /// The levels written since the last echo, once more. Best effort.
+    fn echo(&mut self) {
+        for (code, value) in std::mem::take(&mut self.echo) {
+            let [hi, lo] = value.to_be_bytes();
+            // SAFETY: a handle this thread opened.
+            let _ = unsafe { ffi::ddca_set_non_table_vcp_value(self.dh, code, hi, lo) };
+        }
     }
 
     fn percent(&self, code: u8) -> Option<u8> {
