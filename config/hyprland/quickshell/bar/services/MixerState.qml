@@ -376,6 +376,11 @@ Singleton {
     //
     // A device leaving needs nothing: wireplumber already falls back on
     // its own when the pinned device disappears.
+    //
+    // A screen's output never takes the sound on its own. HDMI and
+    // DisplayPort ports wake up whenever a display does, which at boot is
+    // after the seed: the Mi Monitor took the default from the Kiwi Ears
+    // Coda on every start, and it plays nothing. Still pickable by hand.
 
     // null until seeded. The seed is the first non-empty reading and it
     // switches nothing -- otherwise every boot would "connect" the
@@ -398,6 +403,10 @@ Singleton {
         return found;
     }
 
+    function _isScreen(n) {
+        return /hdmi|displayport/i.test((n.name || "") + " " + (n.description || ""));
+    }
+
     function _followHardware() {
         // Nothing may be written before the graph's metadata exists.
         // Found by restarting pipewire under a running bar: the nodes come
@@ -407,7 +416,7 @@ Singleton {
         if (!Pipewire.ready) return;
 
         root._knownSinks = root._reseed(root.pickableSinks, root._knownSinks,
-                                        root.sink, root.setSink);
+                                        root.sink, root.setSink, n => !root._isScreen(n));
         // "s'il le peut" -- a headset that arrives with a microphone takes
         // the input too; an HDMI display, which has none, simply never
         // joins this list and the input is left alone.
@@ -427,11 +436,11 @@ Singleton {
     //             units under a running bar.
     //   UNSEEDED-> record and switch nothing, which is also what boot is.
     //   SEEDED  -> diff, and follow whatever joined.
-    function _reseed(list, known, current, apply) {
+    function _reseed(list, known, current, apply, canTake) {
         if (list.length === 0) return null;
         const names = list.map(n => n.name);
         if (known === null) return names;
-        const joined = root._joined(list, known);
+        const joined = root._joined(canTake ? list.filter(canTake) : list, known);
         // Already the default: nothing to do, and writing it anyway would
         // republish the metadata for no reason.
         if (joined && joined !== current) apply(joined);

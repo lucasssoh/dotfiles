@@ -14,7 +14,7 @@ Click the speaker or the microphone icon, in the right-hand group of the bar.
 | Scroll | Changes the level |
 | Right-click | Opens pavucontrol, for card profiles and moving a stream to another device |
 
-A newly plugged output or input becomes the default.
+A newly plugged output or input becomes the default, except a screen's output (HDMI, DisplayPort): pick it in the list.
 
 ## Equalizer
 

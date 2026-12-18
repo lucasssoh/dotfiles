@@ -7,6 +7,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 ### Fixed
 
 - **Neovim:** in C++ projects built with OkaranaBuildTool, includes and the build rules' variables are no longer underlined as errors.
+- **Bar, mixer:** a screen's sound output no longer takes over at startup; the output you chose stays the default.
 
 ## 3.3.0 (December 14 2026)
 
