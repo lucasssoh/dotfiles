@@ -44,6 +44,12 @@ Listed at the end of the install, to do by hand:
 
 The dock's USB hubs never go to sleep, so a keyboard or mouse receiver plugged into it is always seen. Other USB devices still sleep when idle.
 
+## Kiwi Ears Coda
+
+The `kiwi-coda-peq` unit lets the browser reach the DAC, so its equalizer can be set at [equalizer.kiwiears.com](https://equalizer.kiwiears.com/). The curve is stored in the DAC.
+
+The volume is set by the computer, down to 1 %. The DAC stays at 60 out of 100, set again each time it is plugged in. To change that level, edit [`90-kiwi-ears-coda.rules`](../config/hyprland/udev/90-kiwi-ears-coda.rules) and run `cc-pkg-mng install kiwi-coda-peq`.
+
 ## Measuring power
 
 Run `powertop` or `turbostat` as root. On Meteor Lake, trust `turbostat` over `powertop` for package C-state figures.

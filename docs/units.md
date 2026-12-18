@@ -17,6 +17,7 @@ coucou-shell is installed as **units**, in three layers:
 | `fonts` | The interface, terminal and icon fonts | [Theme and fonts](session/theme.md#fonts) |
 | `theme` | GTK colours, icons, cursor, Qt settings | [Theme and fonts](session/theme.md) |
 | `audio` | The equalizer's chains and the Bluetooth audio policy | [Audio](session/audio.md) |
+| `kiwi-coda-peq` | The Kiwi Ears Coda: its web equalizer can reach it, and its volume goes down to 1 % | [Hardware](hardware.md#kiwi-ears-coda) |
 | `hyprland` | The compositor, lock, idle, night mode, portals, wallpapers | [Hyprland](session/hyprland.md), [displays](session/displays.md), [wallpapers](session/wallpapers.md), [lock screen](session/lock.md) |
 | `roles` | What `Super + Enter`, `Super + B` and `Super + E` open | [Default applications](session/hyprland.md#default-applications) |
 | `bar` | The bar and its drawers, notifications, Veille, the screenshot tools, the clipboard history, the font viewer | [The bar](bar/index.md), [Screenshot](tools/screenshot.md), [font viewer](tools/fontview.md) |

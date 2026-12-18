@@ -1,0 +1,12 @@
+# Kiwi Ears Coda USB DAC (web PEQ at https://equalizer.kiwiears.com/).
+# The web app configures the dongle over WebHID; without this, the hidraw
+# node is root-only and a browser running as the user cannot see it.
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="31b2", ATTRS{idProduct}=="011b", TAG+="uaccess"
+
+# Its hardware volume goes silent at the bottom of its range, so PipeWire
+# leaves it alone (config/wireplumber/53-kiwi-coda-soft-volume.conf) and does
+# the volume in software. The dongle itself is set once per plug-in, to 60
+# (-20 dB): loud enough at 100 % in the bar for the Cadenza II, quiet enough
+# that a slip of the slider stays safe. Sorts after 90-alsa-restore.rules, so
+# a stored ALSA state cannot override it.
+SUBSYSTEM=="sound", KERNEL=="controlC*", ACTION=="add", ATTRS{idVendor}=="31b2", ATTRS{idProduct}=="011b", RUN+="/usr/bin/amixer -q -c %n sset PCM 60%%"

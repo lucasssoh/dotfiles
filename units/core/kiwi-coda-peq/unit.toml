@@ -1,0 +1,28 @@
+name     = "kiwi-coda-peq"
+layer    = "core"
+summary  = "Kiwi Ears Coda: WebHID access for its web PEQ, volume in software"
+requires = ["base", "audio"]
+
+# No package: the PEQ lives on https://equalizer.kiwiears.com/ and is stored
+# in the dongle. This unit grants the logged-in user access to the hidraw node
+# the web app uses, and moves the volume to software: the dongle's own volume
+# goes silent at the bottom of its range.
+
+[links]
+"config/wireplumber/53-kiwi-coda-soft-volume.conf" = "~/.config/wireplumber/wireplumber.conf.d/53-kiwi-coda-soft-volume.conf"
+
+[[hooks]]
+name   = "install-coda-udev"
+run_as = "root"
+does   = "install the Kiwi Ears Coda udev rule (WebHID access for the PEQ, volume set on plug-in) and reload udev"
+from   = "config/hyprland/udev/90-kiwi-ears-coda.rules"
+run    = "units/core/kiwi-coda-peq/hooks/install-coda-udev.sh"
+watch  = ["config/hyprland/udev/90-kiwi-ears-coda.rules"]
+
+[[hooks]]
+name   = "restart-audio"
+run_as = "user"
+does   = "restart the audio stack so the Coda's software volume applies"
+from   = "config/wireplumber/53-kiwi-coda-soft-volume.conf"
+run    = "units/core/audio/hooks/restart-audio.sh"
+watch  = ["config/wireplumber/53-kiwi-coda-soft-volume.conf"]
