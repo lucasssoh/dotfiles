@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). Major releases also get a code name, minor ones their date; patch releases have neither. On the stable channel, `cc-pkg-mng upgrade` moves you from one release to the next.
 
+## Unreleased
+
+### Fixed
+
+- **Neovim:** in C++ projects built with OkaranaBuildTool, includes and the build rules' variables are no longer underlined as errors.
+
 ## 3.3.0 (December 14 2026)
 
 ### Added

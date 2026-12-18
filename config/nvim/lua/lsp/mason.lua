@@ -54,6 +54,10 @@ return {
             }),
         })
 
+        -- Projets OkaranaBuildTool : voir lua/lsp/obt.lua.
+        vim.lsp.config("clangd", require("lsp.obt").clangd)
+        vim.lsp.config("lua_ls", require("lsp.obt").lua_ls)
+
         require("mason").setup({})
         require("mason-lspconfig").setup({
             -- No custom handler needed for these: default_setup covers them,
