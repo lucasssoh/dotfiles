@@ -8,6 +8,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 
 - **Neovim:** in C++ projects built with OkaranaBuildTool, includes and the build rules' variables are no longer underlined as errors.
 - **Bar, mixer:** a screen's sound output no longer takes over at startup; the output you chose stays the default.
+- **Kiwi Ears Coda:** applying an equalizer preset no longer leaves the keyboard dropping the key after Shift or Ctrl, nor stops the shortcuts sheet from opening on a Super hold.
 
 ### Added
 

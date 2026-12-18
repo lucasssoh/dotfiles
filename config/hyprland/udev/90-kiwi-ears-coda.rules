@@ -10,3 +10,12 @@ KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="31b2", ATTRS{idProduct
 # that a slip of the slider stays safe. Sorts after 90-alsa-restore.rules, so
 # a stored ALSA state cannot override it.
 SUBSYSTEM=="sound", KERNEL=="controlC*", ACTION=="add", ATTRS{idVendor}=="31b2", ATTRS{idProduct}=="011b", RUN+="/usr/bin/amixer -q -c %n sset PCM 60%%"
+
+# Its HID interface also announces a small keyboard (volume, play/pause).
+# When the dongle restarts -- after the web PEQ applies a preset or saves to
+# flash -- that keyboard can leave a key pressed for good. Hyprland 0.57 then
+# swallows the first key after every modifier release (Shift+a, then b is
+# lost) and Super's hold never fires, until a reboot or an unplug. The
+# dongle has no buttons of its own, so input ignores it; WebHID goes through
+# hidraw and is untouched.
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="31b2", ATTRS{idProduct}=="011b", ENV{LIBINPUT_IGNORE_DEVICE}="1"

@@ -13,8 +13,10 @@ echo "installed $RULE_DST"
 
 if command -v udevadm >/dev/null 2>&1; then
   udevadm control --reload-rules
-  # Re-apply to an already-plugged Coda (idVendor 31b2).
+  # Re-apply to an already-plugged Coda (idVendor 31b2): hidraw for WebHID,
+  # input so its keyboard is ignored.
   udevadm trigger --subsystem-match=hidraw --attr-match=idVendor=31b2 2>/dev/null || true
+  udevadm trigger --subsystem-match=input --attr-match=idVendor=31b2 2>/dev/null || true
 fi
 
 echo "udev reloaded. Replug the Kiwi Ears Coda once if the browser still cannot see it."
