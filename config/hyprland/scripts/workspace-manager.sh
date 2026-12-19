@@ -136,8 +136,7 @@ fi
 # ("monitors -j" alone EXCLUDES disabled screens — needed to resolve
 # roles/modes even when a screen was turned off by a previous mode
 # choice.)
-mons_json="$(hyprctl monitors all -j)"
-
+#
 # Only outputs actually plugged in. Unplugging the last enabled screen
 # (external-only mode, cable pulled) makes Hyprland create a headless
 # output named FALLBACK, and `hyprctl monitors all -j` lists it with no
@@ -146,18 +145,31 @@ mons_json="$(hyprctl monitors all -j)"
 # disabled: a black screen until reboot. A connector just unplugged can
 # also linger in that list for a moment. Keeping only the connectors DRM
 # reports as connected drops both; with no DRM connectors at all (nested
-# or virtual session) only FALLBACK is dropped.
-connected_json="$(
+# or virtual session) only FALLBACK is dropped. Stale entries that are
+# still connected in DRM (link training failed, commit rejected) pass
+# this filter and are caught below, before they can keep the panel off.
+drm_connected_json="$(
     for d in /sys/class/drm/card*-*; do
         [[ -e "$d/status" ]] || continue
-        [[ "$(cat "$d/status" 2>/dev/null)" == connected ]] || continue
+        [[ "$(cat "$d/status" 2>/dev/null || true)" == connected ]] || continue
         basename "$d" | sed -E 's/^card[0-9]+-//'
     done | jq -R . | jq -s .
 )"
-mons_json="$(jq --argjson c "$connected_json" '
-    [ .[] | select(.name != "FALLBACK")
-          | select(($c | length) == 0 or (.name as $n | $c | index($n))) ]
-' <<<"$mons_json")"
+
+read_mons_json() {
+    local raw
+    raw="$(hyprctl monitors all -j 2>/dev/null || true)"
+    [[ -n "${raw//[[:space:]]/}" ]] || raw='[]'
+    jq --argjson c "$drm_connected_json" '
+        if type == "array" then . else [] end
+        | [ .[]
+            | select(type == "object" and (.name | type) == "string" and .name != "")
+            | select(.name != "FALLBACK")
+            | select(($c | length) == 0 or (.name as $n | $c | index($n))) ]
+    ' <<<"$raw" 2>/dev/null || echo '[]'
+}
+
+mons_json="$(read_mons_json)"
 
 # ---- Role resolution ------------------------------------------------------
 
@@ -178,7 +190,7 @@ internal_from_drm() {
     #    connector from a GPU not used this boot.
     for d in /sys/class/drm/card*-eDP-* /sys/class/drm/card*-LVDS-* /sys/class/drm/card*-DSI-*; do
         [[ -e "$d" ]] || continue
-        [[ "$(cat "$d/status" 2>/dev/null)" == connected ]] || continue
+        [[ "$(cat "$d/status" 2>/dev/null || true)" == connected ]] || continue
         basename "$d" | sed -E 's/^card[0-9]+-//'
         return 0
     done
@@ -194,31 +206,136 @@ internal_from_drm() {
 
 internal="$(internal_from_drm)"
 if [[ -z "$internal" ]]; then
-    internal="$(jq -r '[.[] | select(.name | test("^(eDP|LVDS|DSI)"))][0].name // empty' <<<"$mons_json")"
+    internal="$(jq -r '[.[] | select(type == "object" and (.name | type) == "string" and (.name | test("^(eDP|LVDS|DSI)")))][0].name // empty' <<<"$mons_json" 2>/dev/null || true)"
 fi
 if [[ -z "$internal" ]]; then
     # No laptop panel detected (desktop machine): fall back to the 1st listed monitor
-    internal="$(jq -r '.[0].name // empty' <<<"$mons_json")"
+    internal="$(jq -r '[.[] | select(type == "object" and (.name | type) == "string")][0].name // empty' <<<"$mons_json" 2>/dev/null || true)"
 fi
-[[ -z "$internal" ]] && { echo "workspace-manager: aucun moniteur détecté" >&2; exit 0; }
+if [[ -z "$internal" ]]; then
+    echo "workspace-manager: aucun moniteur détecté" >&2
+    exit 0
+fi
 
-# Every other connected monitor, in `hyprctl monitors` order -- these are
-# roles "external", "external2", "external3", ... (role_map_json below),
-# never hardcoded to just one: a 3rd+ screen is fully positioned by the
-# grid (monitor-grid.py) even though it has no dedicated workspace range
-# (see header comment).
-externals=()
+# ---- Safe monitor fields and usability checks ---------------------------
+# Missing/incomplete monitor entries (a screen just appearing, a stale
+# entry, a failed modeset) used to make `jq --argjson` and
+# monitor-grid.py throw and abort this script before it could re-enable
+# anything. Read optional fields through these guards instead.
+monitor_number() {
+    local name="$1" field="$2" integer="${3:-false}"
+    jq -r --arg m "$name" --arg f "$field" --argjson int "$integer" '
+        (first(.[] | select(type == "object" and .name == $m) | .[$f]) // empty)
+        | if type == "number" and . > 0 and (($int | not) or . == floor) then tostring else empty end
+    ' <<<"$mons_json" 2>/dev/null || true
+}
+
+monitor_dim() {
+    monitor_number "$1" "$2" true
+}
+
+monitor_string() {
+    local name="$1" field="$2"
+    jq -r --arg m "$name" --arg f "$field" '
+        ((first(.[] | select(type == "object" and .name == $m) | .[$f]) // empty)
+            | if type == "string" then . else empty end)
+    ' <<<"$mons_json" 2>/dev/null || true
+}
+
+monitor_disabled_flag() {
+    jq -r --arg n "$1" '
+        ([.[]? | select(type == "object" and .name == $n) | .disabled] | .[0]) as $d
+        | if $d == true then "true" elif $d == false then "false" else "missing" end
+    ' <<<"$mons_json" 2>/dev/null || true
+}
+
+monitor_complete() {
+    jq -e --arg n "$1" '
+        if type != "array" then false
+        else any(.[]; type == "object" and .name == $n
+            and .disabled == false
+            and (.width | (type == "number" and . > 0))
+            and (.height | (type == "number" and . > 0))
+            and ((.availableModes // []) | (type == "array" and length > 0)))
+        end
+    ' <<<"$mons_json" >/dev/null 2>&1
+}
+
+# A real external connector is usable only when the kernel actually
+# enabled it: /sys/class/drm/.../enabled stays disabled after a rejected
+# atomic commit or failed link training, while Hyprland can still list
+# the monitor as enabled (CMonitor::applyMonitorRule only logs commit
+# failures). With no DRM connectors at all (nested/virtual session)
+# there is no sysfs state to judge; a connector without the attribute on
+# another kernel is likewise not rejected, nor is a value we don't know.
+drm_connector_usable() {
+    local name="$1" d v
+    [[ "$drm_connected_json" != "[]" ]] || return 0
+    for d in /sys/class/drm/card*-"$name"; do
+        [[ -e "$d/status" ]] || continue
+        [[ "$(cat "$d/status" 2>/dev/null || true)" == connected ]] || continue
+        if [[ ! -e "$d/enabled" ]]; then
+            return 0
+        fi
+        v="$(cat "$d/enabled" 2>/dev/null || true)"
+        [[ "$v" == enabled ]] && return 0
+        [[ "$v" != disabled ]] && return 0
+    done
+    return 1
+}
+
+monitor_usable() {
+    local name="$1" json="${2:-$mons_json}"
+    jq -e --arg n "$name" '
+        if type != "array" then false else
+        any(.[]; type == "object" and .name == $n
+            and .disabled == false
+            and (.width | (type == "number" and . > 0))
+            and (.height | (type == "number" and . > 0))
+            and ((.availableModes // []) | (type == "array" and length > 0)))
+        end
+    ' <<<"$json" >/dev/null 2>&1 || return 1
+    drm_connector_usable "$name"
+}
+
+# ---- External roles: only screens that can be lit are candidates ------
+# A DRM-connected connector is not proof that a screen can light up: a
+# failed link training or rejected atomic commit can leave Hyprland
+# listing the output as enabled while kernel DRM reports its connector
+# disabled. A screen Hyprland itself marks disabled is kept as a
+# candidate: that is what turning an external off in internal-only mode
+# looks like, and it must still be selectable to turn it back on -- its
+# enable attempt is verified after applying rules, below. Enabled-looking
+# entries that are incomplete or that DRM explicitly reports disabled
+# are stale: they only ever get disabled.
+#
+# Every remaining monitor (in `hyprctl monitors` order) gets a role:
+# "external", "external2", ... -- never hardcoded to just one: a 3rd+
+# screen is fully positioned by the grid (monitor-grid.py) even though it
+# has no dedicated workspace range (see header comment).
+declare -a externals=() stale_externals=()
 while IFS= read -r n; do
-    [[ -n "$n" && "$n" != "$internal" ]] && externals+=("$n")
-done < <(jq -r '.[].name' <<<"$mons_json")
+    [[ -n "$n" && "$n" != "$internal" ]] || continue
+    if [[ "$(monitor_disabled_flag "$n")" == true ]]; then
+        externals+=("$n")
+    elif monitor_complete "$n" && drm_connector_usable "$n"; then
+        externals+=("$n")
+    else
+        stale_externals+=("$n")
+    fi
+done < <(jq -r '.[] | select(type == "object" and (.name | type) == "string" and .name != "") | .name' <<<"$mons_json" 2>/dev/null || true)
 first_external="${externals[0]:-}"
 
-role_map_json="$(jq -n --arg internal "$internal" '{internal: $internal}')"
-for i in "${!externals[@]}"; do
-    role="external"
-    [[ "$i" -gt 0 ]] && role="external$((i + 1))"
-    role_map_json="$(jq --arg r "$role" --arg n "${externals[$i]}" '. + {($r): $n}' <<<"$role_map_json")"
-done
+build_role_map() {
+    role_map_json="$(jq -n --arg internal "$internal" '{internal: $internal}')"
+    local i role
+    for i in "${!externals[@]}"; do
+        role="external"
+        [[ "$i" -gt 0 ]] && role="external$((i + 1))"
+        role_map_json="$(jq --arg r "$role" --arg n "${externals[$i]}" '. + {($r): $n}' <<<"$role_map_json")"
+    done
+}
+build_role_map
 
 # ---- Resolving active screens from the desired mode (+ guards) ---
 # "both" now means ALL connected screens, not just internal + the first
@@ -227,6 +344,7 @@ done
 declare -A active
 active["$internal"]=true
 for e in "${externals[@]}"; do active["$e"]=true; done
+for e in "${stale_externals[@]}"; do active["$e"]=false; done
 case "$layout_mode" in
     internal)
         for e in "${externals[@]}"; do active["$e"]=false; done
@@ -239,69 +357,53 @@ case "$layout_mode" in
 esac
 any_active=false
 for n in "$internal" "${externals[@]}"; do
-    [[ "${active[$n]}" == true ]] && any_active=true
+    if [[ "${active[$n]:-false}" == true ]]; then any_active=true; fi
 done
-[[ "$any_active" != true ]] && active["$internal"]=true   # never zero active screens: fall back to internal
-
-active_internal="${active[$internal]}"
-
-# The `:-false` here is NOT enough on its own, and this line is why the
-# whole script exited 1 on the first genuinely single-screen machine this
-# repo ever ran on. With no external connected, `externals` is empty and
-# `first_external` is the empty string, so this reads `${active[]}` --
-# and an EMPTY SUBSCRIPT is a hard error for a bash associative array
-# ("bad array subscript"), raised while resolving the subscript, before
-# the `:-false` default is ever consulted. Under `set -e` that killed the
-# run at this line, ~270 lines above the hl.workspace_rule() calls that
-# are the only thing creating the persistent 1-10 set -- so the bar came
-# up with just the workspaces Hyprland had opened natively.
-#
-# Guarded with an explicit branch rather than a cleverer expansion: the
-# subscript must not be evaluated at all when there is no external, which
-# a default value cannot express. Everything else reading `active[...]`
-# is either keyed on $internal (non-empty, guaranteed by the "aucun
-# moniteur détecté" exit above) or already sits behind an
-# `[[ -n "$first_external" ]]` test.
-if [[ -n "$first_external" ]]; then
-    active_external="${active[$first_external]:-false}"
-else
-    active_external=false
-fi
+[[ "$any_active" == true ]] || active["$internal"]=true   # never zero active screens: fall back to internal
 
 # ---- Workspace target monitors (1-5 / 6-10) -- computed here (used to
 #      live only at the bottom) because the migration step below needs
 #      it BEFORE the monitor enable/disable dance runs. Which real
 #      screen gets which range now follows `layout_main` (see header
-#      comment) instead of hardcoding internal = 1-5.
-if [[ "$active_internal" == true && "$active_external" == true ]]; then
-    if [[ "$layout_main" == "external" ]]; then
-        range15_target="$first_external"; range610_target="$internal"
+#      comment) instead of hardcoding internal = 1-5. Re-run after the
+#      usability check below if the active set changes.
+compute_targets() {
+    local ai="${active[$internal]:-false}" ae=false
+    if [[ -n "$first_external" ]]; then ae="${active[$first_external]:-false}"; fi
+    if [[ "$ai" == true && "$ae" == true ]]; then
+        if [[ "$layout_main" == external ]]; then
+            range15_target="$first_external"; range610_target="$internal"
+        else
+            range15_target="$internal"; range610_target="$first_external"
+        fi
+    elif [[ "$ai" == true ]]; then
+        range15_target="$internal"; range610_target="$internal"
     else
-        range15_target="$internal"; range610_target="$first_external"
+        range15_target="${first_external:-$internal}"; range610_target="${first_external:-$internal}"
     fi
-elif [[ "$active_internal" == true ]]; then
-    range15_target="$internal"; range610_target="$internal"
-else
-    range15_target="$first_external"; range610_target="$first_external"
-fi
+}
+compute_targets
 
 # ---- Remembers who has keyboard focus right now, to hand it back at the
 #      very end -- the migration step below can steal it (see its own
 #      comment on why moving a workspace also switches to it).
-pre_focused_monitor="$(jq -r '.[] | select(.focused==true) | .name' <<<"$mons_json")"
-pre_focused_ws="$(jq -r --arg m "$pre_focused_monitor" '.[] | select(.name==$m) | .activeWorkspace.id // empty' <<<"$mons_json")"
+pre_focused_monitor="$(jq -r 'first(.[] | select(type == "object" and .focused == true) | .name) // empty' <<<"$mons_json" 2>/dev/null || true)"
+pre_focused_ws="$(jq -r --arg m "$pre_focused_monitor" 'first(.[] | select(type == "object" and .name == $m) | .activeWorkspace.id) // empty' <<<"$mons_json" 2>/dev/null || true)"
 
 # ---- Helper: best available refresh rate at the screen's current
 #      native resolution (never hardcoded — depends on the panel) ----
 best_refresh() {
     local name="$1" w h
-    w=$(jq -r --arg m "$name" '.[] | select(.name==$m) | .width'  <<<"$mons_json")
-    h=$(jq -r --arg m "$name" '.[] | select(.name==$m) | .height' <<<"$mons_json")
-    jq -r --arg m "$name" --argjson w "$w" --argjson h "$h" '
-        .[] | select(.name==$m) | .availableModes[]?
-        | select(startswith(($w|tostring) + "x" + ($h|tostring) + "@"))
-        | capture("@(?<rr>[0-9.]+)Hz").rr | tonumber
-    ' <<<"$mons_json" | sort -rn | head -1
+    w="$(monitor_dim "$name" width)"
+    h="$(monitor_dim "$name" height)"
+    [[ -n "$w" && -n "$h" ]] || return 0
+    jq -r --arg m "$name" --arg w "$w" --arg h "$h" '
+        (.[] | select(type == "object" and .name == $m) | .availableModes) // []
+        | if type == "array" then .[] else empty end
+        | select(type == "string" and startswith($w + "x" + $h + "@"))
+        | (try capture("@(?<rr>[0-9]+(?:[.][0-9]+)?)Hz").rr catch empty)
+        | select(length > 0)
+    ' <<<"$mons_json" 2>/dev/null | sort -rn | head -1 || true
 }
 
 # ---- Grid layout (logical coordinates) ---------------------------------
@@ -333,28 +435,53 @@ if [[ -f "$LAYOUT_FILE" ]]; then
     esac
 fi
 
-dims_json="$(jq '[.[] | {(.name): {w: .width, h: .height}}] | add // {}' <<<"$mons_json")"
-active_json="{}"
-for n in "$internal" "${externals[@]}"; do
-    active_json="$(jq --arg n "$n" --argjson v "${active[$n]}" '. + {($n): $v}' <<<"$active_json")"
-done
+compute_dims() {
+    dims_json="$(jq '
+        [ .[]
+          | select(type == "object" and (.name | type) == "string")
+          | select((.width | (type == "number" and . > 0)) and (.height | (type == "number" and . > 0)))
+          | {(.name): {w: .width, h: .height}} ]
+        | add // {}
+    ' <<<"${mons_json:-[]}" 2>/dev/null || echo '{}')"
+    dims_json="$(jq -c 'if type == "object" then . else {} end' <<<"${dims_json:-[]}" 2>/dev/null || echo '{}')"
+    [[ "$dims_json" == {* ]] || dims_json='{}'
+}
+compute_dims
 
-positions_json="$(jq -n \
-    --argjson grid "$grid_json" \
-    --arg align "$align" \
-    --argjson dims "$dims_json" \
-    --argjson active "$active_json" \
-    --argjson role_map "$role_map_json" \
-    '{grid: $grid, align: $align, dims: $dims, active: $active, role_map: $role_map}' \
-    | python3 "$HOME/.config/hypr/scripts/monitor-grid.py")"
+# Rebuilt after the usability check below, when a screen that looked
+# active turns out not to be: positions of the remaining active screens
+# must be recomputed for their final spot.
+compute_positions() {
+    local active_json="{}" raw
+    for n in "$internal" "${externals[@]}"; do
+        active_json="$(jq --arg n "$n" --argjson v "${active[$n]:-false}" '. + {($n): $v}' <<<"$active_json")"
+    done
+    raw="$(jq -n \
+        --argjson grid "$grid_json" \
+        --arg align "$align" \
+        --argjson dims "$dims_json" \
+        --argjson active "$active_json" \
+        --argjson role_map "$role_map_json" \
+        '{grid: $grid, align: $align, dims: $dims, active: $active, role_map: $role_map}' \
+        | python3 "$HOME/.config/hypr/scripts/monitor-grid.py" 2>/dev/null || true)"
+    [[ -n "$raw" ]] || raw='{}'
+    positions_json="$(jq -c 'if type == "object" then . else {} end' <<<"$raw" 2>/dev/null || echo '{}')"
+    [[ "$positions_json" == {* ]] || positions_json='{}'
+}
+compute_positions
 
 # Any active monitor missing from positions_json (not placed in the
 # grid -- typo'd role, or a screen just plugged in and not added to
 # monitor-layout.json yet) falls back to (0, 0): visible but overlapping,
 # rather than silently skipped.
 monitor_pos() {
-    local name="$1" axis="$2"
-    jq -r --arg m "$name" --arg a "$axis" '.[$m][$a] // 0' <<<"$positions_json"
+    local name="$1" axis="$2" json="${positions_json:-}" arg
+    [[ -n "$json" ]] || json='{}'
+    arg="$(jq -r --arg m "$name" --arg a "$axis" '
+        ((.[$m][$a]) // 0) | if type == "number" then . else 0 end
+    ' <<<"$json" 2>/dev/null || echo 0)"
+    [[ -n "$arg" ]] || arg=0
+    printf '%s\n' "$arg"
 }
 
 # ---- Applies every active monitor's real grid position/mode/scale in ONE
@@ -405,8 +532,9 @@ monitor_pos() {
 # has to wait (see that block's own comment on the one gap it leaves).
 declare -A was_enabled
 while IFS=$'\t' read -r n d; do
-    was_enabled["$n"]="$( [[ "$d" == "false" ]] && echo true || echo false )"
-done < <(jq -r '.[] | [.name, (.disabled | tostring)] | @tsv' <<<"$mons_json")
+    [[ -n "$n" ]] || continue
+    was_enabled["$n"]="$d"
+done < <(jq -r '.[] | select(type == "object" and (.name | type) == "string") | [.name, (if .disabled == false then "true" else "false" end)] | @tsv' <<<"$mons_json" 2>/dev/null || true)
 survivors=0
 for n in "$internal" "${externals[@]}"; do
     if [[ "${active[$n]:-false}" == true && "${was_enabled[$n]:-false}" == true ]]; then
@@ -451,24 +579,89 @@ old_snapshot="$(cat "$snapshot_file" 2>/dev/null || true)"
 # overlap anything. Their last rule is reused with only the position
 # changed, so no modeset on a screen about to go off.
 park_outgoing() {
-    local n far line w h rr s
+    local n far line w h rr s mode
     # Right of every screen now, plus every width: no target spot (a grid
     # of these same screens) reaches that far.
-    far="$(jq '([.[] | .x + .width] | max // 0) + ([.[] | .width] | add // 0) + 1' <<<"$mons_json")"
+    far="$(jq '
+        def width: if type == "number" and . > 0 then . else 0 end;
+        def xpos: if type == "number" then . else 0 end;
+        ([.[] | select(type == "object") | ((.x // 0) | xpos) + ((.width // 0) | width)] | max // 0)
+        + ([.[] | select(type == "object") | (.width // 0) | width] | add // 0)
+        + 1
+    ' <<<"$mons_json" 2>/dev/null || echo 1)"
     for n in "$internal" "${externals[@]}"; do
         [[ "${was_enabled[$n]:-false}" == true && "${active[$n]:-false}" != true ]] || continue
         line="$(grep -F "output = \"$n\", disabled = false" <<<"$old_snapshot" | head -n1 || true)"
         if [[ -n "$line" ]]; then
-            sed -E "s/position = \"[^\"]*\"/position = \"${far}x0\"/" <<<"$line"
+            if grep -q 'position = "' <<<"$line"; then
+                sed -E "s/position = \"[^\"]*\"/position = \"${far}x0\"/" <<<"$line"
+            else
+                echo "$line"
+            fi
         else
-            read -r w h rr s < <(jq -r --arg m "$n" '.[] | select(.name==$m) | "\(.width) \(.height) \(.refreshRate) \(.scale)"' <<<"$mons_json")
-            echo "hl.monitor({ output = \"$n\", disabled = false, mode = \"${w}x${h}@${rr}\", position = \"${far}x0\", scale = $s })"
+            w="$(monitor_dim "$n" width)"
+            h="$(monitor_dim "$n" height)"
+            rr="$(monitor_number "$n" refreshRate false)"
+            s="$(monitor_number "$n" scale false)"
+            mode="preferred"
+            [[ -n "$w" && -n "$h" && -n "$rr" ]] && mode="${w}x${h}@${rr}"
+            echo "hl.monitor({ output = \"$n\", disabled = false, mode = \"${mode}\", position = \"${far}x0\", scale = ${s:-1} })"
         fi
     done
 }
 
+# Builds the hl.monitor() rule for an active screen from the current
+# monitor data and computed positions. Missing dimensions/refresh modes
+# fall back to "preferred" instead of producing `nullxnull@null`.
+monitor_rule_for() {
+    local n="$1" scale extra desc want w h best_rr mode x y
+    if [[ "$n" == "$internal" ]]; then
+        scale="$int_scale"; extra=""
+    else
+        scale="$ext_scale"
+        desc="$(monitor_string "$n" description)"
+        want="$(hdr_last_choice "$desc")"
+        extra=", $(hdr_extra_clause "$want")"
+    fi
+    w="$(monitor_dim "$n" width)"
+    h="$(monitor_dim "$n" height)"
+    mode="preferred"
+    if [[ -n "$w" && -n "$h" ]]; then
+        best_rr="$(best_refresh "$n")"
+        [[ -n "$best_rr" ]] && mode="${w}x${h}@${best_rr}"
+    fi
+    x="$(monitor_pos "$n" x)"; y="$(monitor_pos "$n" y)"
+    printf 'hl.monitor({ output = "%s", disabled = false, mode = "%s", position = "%sx%s", scale = %s%s })' \
+        "$n" "$mode" "$x" "$y" "$scale" "$extra"
+}
+
+# Applies the complete target state in one atomic eval: every active
+# screen enabled at its grid position, every other known screen disabled.
+# Used after a post-apply fallback/position refresh, where the outgoing
+# parking dance is no longer relevant.
+direct_apply_done=false
+apply_direct() {
+    local n rule stmts=""
+    for n in "$internal" "${externals[@]}"; do
+        if [[ "${active[$n]:-false}" == true ]]; then
+            rule="$(monitor_rule_for "$n")"
+            monitor_rule["$n"]="$rule"
+            stmts+="$rule; "
+        else
+            stmts+="hl.monitor({ output = \"$n\", disabled = true }); "
+        fi
+    done
+    for n in "${stale_externals[@]}"; do
+        stmts+="hl.monitor({ output = \"$n\", disabled = true }); "
+    done
+    if [[ -n "$stmts" ]]; then
+        hyprctl eval "$stmts" >/dev/null || true
+        direct_apply_done=true
+    fi
+}
+
 apply_targets() {
-    local n scale extra w h best_rr mode x y stmts="" desc want line
+    local n line rule stmts=""
     if [[ "$survivors" -gt 0 ]]; then
         while IFS= read -r line; do
             [[ -n "$line" ]] && stmts+="$line; "
@@ -476,34 +669,139 @@ apply_targets() {
     fi
     for n in "$internal" "${externals[@]}"; do
         [[ "${active[$n]:-false}" == true ]] || continue
-        if [[ "$n" == "$internal" ]]; then
-            scale="$int_scale"; extra=""
-        else
-            scale="$ext_scale"
-            desc=$(jq -r --arg m "$n" '.[] | select(.name==$m) | .description // empty' <<<"$mons_json")
-            want="$(hdr_last_choice "$desc")"
-            extra=", $(hdr_extra_clause "$want")"
-        fi
-        w=$(jq -r --arg m "$n" '.[] | select(.name==$m) | .width'  <<<"$mons_json")
-        h=$(jq -r --arg m "$n" '.[] | select(.name==$m) | .height' <<<"$mons_json")
-        best_rr="$(best_refresh "$n")"
-        mode="preferred"
-        [[ -n "$best_rr" ]] && mode="${w}x${h}@${best_rr}"
-        x="$(monitor_pos "$n" x)"; y="$(monitor_pos "$n" y)"
-        monitor_rule["$n"]="hl.monitor({ output = \"$n\", disabled = false, mode = \"$mode\", position = \"${x}x${y}\", scale = $scale$extra })"
-        stmts+="${monitor_rule[$n]}; "
+        rule="$(monitor_rule_for "$n")"
+        monitor_rule["$n"]="$rule"
+        stmts+="$rule; "
     done
     if [[ "$survivors" -eq 0 ]]; then
-        for n in "$internal" "${externals[@]}"; do
+        for n in "$internal" "${externals[@]}" "${stale_externals[@]}"; do
             if [[ "${was_enabled[$n]:-false}" == true && "${active[$n]:-false}" != true ]]; then
                 stmts+="hl.monitor({ output = \"$n\", disabled = true }); "
                 outgoing_folded_json="$(jq --arg n "$n" '. + {($n): true}' <<<"$outgoing_folded_json")"
             fi
         done
     fi
-    [[ -n "$stmts" ]] && hyprctl eval "$stmts" >/dev/null
+    if [[ -n "$stmts" ]]; then
+        hyprctl eval "$stmts" >/dev/null || true
+    fi
 }
 apply_targets
+
+# ---- Verify active external screens actually lit up -------------------
+# Hyprland applies hl.monitor() rules asynchronously (PropRefresher
+# doLater -> next render preChecksRender -> ensureMonitorStatus), and a
+# rejected atomic commit / failed link training can leave Hyprland
+# listing a monitor as enabled while kernel DRM still reports the
+# connector disabled. Poll both before migrating workspaces or settling
+# the snapshot; if an active external never becomes usable, drop it from
+# the roles, disable it and re-enable the internal panel (the user may
+# have been in external-only mode with a screen that never came up).
+verify_timeout="${HYPR_WORKSPACE_MANAGER_VERIFY_TIMEOUT:-2}"
+[[ "$verify_timeout" =~ ^[0-9]+$ ]] || verify_timeout=2
+verify_active_externals() {
+    local n json ok deadline=$((SECONDS + verify_timeout)) position_before
+    local -a active_exts=() failed=() kept=()
+    local want_internal="${active[$internal]:-false}" stable=0 internal_ok=false
+    for n in "${externals[@]}"; do
+        [[ "${active[$n]:-false}" == true ]] && active_exts+=("$n")
+    done
+    if [[ "$want_internal" != true ]] && (( ${#active_exts[@]} == 0 )); then
+        return 0
+    fi
+    # Poll until every screen meant to be active is actually usable, and
+    # stays so across two polls: Hyprland applies hl.monitor() rules
+    # asynchronously, on a later render (PropRefresher doLater ->
+    # preChecksRender -> ensureMonitorStatus). Waiting for the internal
+    # panel too matters when it was just re-enabled -- workspace migration
+    # below can only select monitors Hyprland considers active.
+    while :; do
+        json="$(read_mons_json)"
+        ok=true
+        if [[ "$want_internal" == true ]]; then
+            monitor_usable "$internal" "$json" || ok=false
+        fi
+        if [[ "$ok" == true ]]; then
+            for n in "${active_exts[@]}"; do
+                monitor_usable "$n" "$json" || { ok=false; break; }
+            done
+        fi
+        if [[ "$ok" == true ]]; then
+            stable=$((stable + 1))
+        else
+            stable=0
+        fi
+        if (( stable >= 2 )) || (( SECONDS >= deadline )); then
+            mons_json="$json"
+            break
+        fi
+        sleep 0.1
+    done
+    ok=true
+    for n in "${active_exts[@]}"; do
+        if monitor_usable "$n" "$json"; then :; else
+            ok=false
+            failed+=("$n")
+        fi
+    done
+    if [[ "$ok" == true ]]; then
+        compute_dims
+        position_before="$positions_json"
+        compute_positions
+        if [[ "$positions_json" != "$position_before" ]]; then
+            apply_direct
+        fi
+        return 0
+    fi
+    for n in "${failed[@]}"; do
+        active["$n"]=false
+        kept=()
+        local e already=false
+        for e in "${externals[@]}"; do
+            [[ "$e" == "$n" ]] && continue
+            kept+=("$e")
+        done
+        externals=("${kept[@]}")
+        for e in "${stale_externals[@]}"; do
+            [[ "$e" == "$n" ]] && already=true
+        done
+        [[ "$already" == false ]] && stale_externals+=("$n")
+    done
+    first_external="${externals[0]:-}"
+    active["$internal"]=true
+    build_role_map
+    compute_dims
+    compute_positions
+    compute_targets
+    apply_direct
+    # Let the fallback rule land before migration targets the panel.
+    stable=0
+    deadline=$((SECONDS + verify_timeout))
+    while :; do
+        json="$(read_mons_json)"
+        if monitor_usable "$internal" "$json"; then
+            stable=$((stable + 1))
+            internal_ok=true
+        else
+            stable=0
+            internal_ok=false
+        fi
+        if (( stable >= 2 )) || (( SECONDS >= deadline )); then
+            mons_json="$json"
+            break
+        fi
+        sleep 0.1
+    done
+    if [[ "$internal_ok" == true ]]; then
+        compute_dims
+        position_before="$positions_json"
+        compute_positions
+        if [[ "$positions_json" != "$position_before" ]]; then
+            apply_direct
+        fi
+    fi
+    return 0
+}
+verify_active_externals
 
 # ---- Force-migrates already-open workspaces to their new target monitor,
 #      BEFORE the losing monitor gets disabled below ---------------------
@@ -530,18 +828,20 @@ apply_targets
 # already sit on their target, or hold no windows --
 # an ordinary reload/reassert with nothing to migrate shouldn't yank
 # focus or flicker a monitor for no reason.
-workspaces_json="$(hyprctl workspaces -j)"
-clients_json="$(hyprctl clients -j)"
+workspaces_json="$(hyprctl workspaces -j 2>/dev/null || echo '[]')"
+clients_json="$(hyprctl clients -j 2>/dev/null || echo '[]')"
 
 migrate_workspace_if_needed() {
     local ws="$1" target="$2" cur has_windows
-    cur="$(jq -r --argjson w "$ws" '.[] | select(.id==$w) | .monitor' <<<"$workspaces_json")"
+    [[ -n "$target" ]] || return 0
+    cur="$(jq -r --argjson w "$ws" '.[] | select(type == "object" and .id==$w) | .monitor' <<<"$workspaces_json" 2>/dev/null || true)"
     [[ -z "$cur" || "$cur" == "$target" ]] && return 0
     has_windows="$(jq -r --argjson w "$ws" \
-        '[.[] | select(.workspace.id==$w)] | length' \
-        <<<"$clients_json")"
+        '[.[] | select(type == "object" and .workspace.id==$w)] | length' \
+        <<<"$clients_json" 2>/dev/null || echo 0)"
+    [[ "$has_windows" =~ ^[0-9]+$ ]] || has_windows=0
     [[ "$has_windows" -eq 0 ]] && return 0
-    hyprctl eval "hl.dispatch(hl.dsp.workspace.move({ workspace = $ws, monitor = \"$target\" }))" >/dev/null
+    hyprctl eval "hl.dispatch(hl.dsp.workspace.move({ workspace = $ws, monitor = \"$target\" }))" >/dev/null || true
 }
 
 for i in 1 2 3 4 5; do migrate_workspace_if_needed "$i" "$range15_target"; done
@@ -561,12 +861,16 @@ for i in 6 7 8 9 10; do migrate_workspace_if_needed "$i" "$range610_target"; don
 # (the no-survivors case, see its comment), which is most of them once a
 # solo -> different-solo switch is routine rather than rare.
 disable_stmts=""
-for n in "$internal" "${externals[@]}"; do
-    if [[ "${active[$n]}" != true ]] && [[ "$(jq -r --arg n "$n" '.[$n] // false' <<<"$outgoing_folded_json")" != true ]]; then
-        disable_stmts+="hl.monitor({ output = \"$n\", disabled = true }); "
+if [[ "$direct_apply_done" != true ]]; then
+    for n in "$internal" "${externals[@]}" "${stale_externals[@]}"; do
+        if [[ "${active[$n]:-false}" != true ]] && [[ "$(jq -r --arg n "$n" '.[$n] // false' <<<"$outgoing_folded_json" 2>/dev/null || echo false)" != true ]]; then
+            disable_stmts+="hl.monitor({ output = \"$n\", disabled = true }); "
+        fi
+    done
+    if [[ -n "$disable_stmts" ]]; then
+        hyprctl eval "$disable_stmts" >/dev/null || true
     fi
-done
-[[ -n "$disable_stmts" ]] && hyprctl eval "$disable_stmts" >/dev/null
+fi
 
 # ---- Snapshot of the screens as just applied ----------------------------
 # A reload (any Lua file saved) re-runs monitors.lua, whose generic rule
@@ -578,7 +882,10 @@ done
 # Runtime dir: gone at reboot, where the generic rule is the right start.
 # Rewritten only when it changes.
 snapshot="-- Written by workspace-manager.sh, loaded by monitors.lua."
-for n in "$internal" "${externals[@]}"; do
+declare -A managed_names
+managed_names["$internal"]=true
+for n in "${externals[@]}" "${stale_externals[@]}"; do managed_names["$n"]=true; done
+for n in "$internal" "${externals[@]}" "${stale_externals[@]}"; do
     if [[ "${active[$n]:-false}" == true && -n "${monitor_rule[$n]:-}" ]]; then
         snapshot+=$'\n'"${monitor_rule[$n]}"
     else
@@ -591,18 +898,22 @@ done
 # was external-only's 0x0, the screen lands on the laptop panel: overlap
 # warning. Its position becomes "auto" (beside the others), the rest of
 # the rule (mode, scale, HDR) stays, and this script then puts it where
-# the layout says. A screen that was off stays off.
+# the layout says. A screen that was off stays off. A connector still in
+# the current monitor list (even one moved to stale_externals and turned
+# off here) is managed above, never replayed from the old snapshot.
 unplugged_stmts=""
 while IFS= read -r line; do
     n="$(sed -nE 's/.*output = "([^"]+)".*/\1/p' <<<"$line")"
-    [[ -z "$n" ]] && continue
-    jq -e --arg n "$n" 'any(.[]; .name == $n)' <<<"$mons_json" >/dev/null && continue
+    [[ -z "$n" || -n "${managed_names[$n]:-}" ]] && continue
+    jq -e --arg n "$n" 'any(.[]; type == "object" and .name == $n)' <<<"$mons_json" >/dev/null 2>&1 && continue
     [[ "$line" == *"disabled = false"* ]] && \
         line="$(sed -E 's/position = "[^"]*"/position = "auto"/' <<<"$line")"
     snapshot+=$'\n'"$line"
     unplugged_stmts+="$line; "
 done < <(grep -F 'hl.monitor(' <<<"$old_snapshot" || true)
-[[ -n "$unplugged_stmts" ]] && hyprctl eval "$unplugged_stmts" >/dev/null
+if [[ -n "$unplugged_stmts" ]]; then
+    hyprctl eval "$unplugged_stmts" >/dev/null || true
+fi
 if [[ "$(cat "$snapshot_file" 2>/dev/null)" != "$snapshot" ]]; then
     printf '%s\n' "$snapshot" > "$snapshot_file.tmp" && mv -f "$snapshot_file.tmp" "$snapshot_file"
 fi
@@ -611,7 +922,8 @@ fi
 #      were already resolved near the top (see comment there).
 apply_workspace_rule() {
     local ws="$1" mon="$2"
-    hyprctl eval "hl.workspace_rule({ workspace = \"$ws\", monitor = \"$mon\", persistent = true })" >/dev/null
+    [[ -n "$mon" ]] || return 0
+    hyprctl eval "hl.workspace_rule({ workspace = \"$ws\", monitor = \"$mon\", persistent = true })" >/dev/null || true
 }
 
 for i in 1 2 3 4 5; do apply_workspace_rule "$i" "$range15_target"; done

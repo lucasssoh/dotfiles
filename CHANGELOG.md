@@ -10,6 +10,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 - **Bar, mixer:** a screen's sound output no longer takes over at startup; the output you chose stays the default.
 - **Kiwi Ears Coda:** applying an equalizer preset no longer leaves the keyboard dropping the key after Shift or Ctrl, nor stops the shortcuts sheet from opening on a Super hold.
 - **Prompt:** SDKMAN's default Java no longer shows in every shell; only a version picked with `sdk use` or a `.sdkmanrc` does, by its number.
+- **Screens:** an external screen that fails to light up no longer leaves the desktop black: the laptop panel comes back on in external-only mode.
 
 ### Added
 

@@ -23,6 +23,8 @@ The wheel writes `display-layout.json`, which can be edited too:
 
 `internal` is the laptop's panel, `external` any other screen.
 
+A screen that cannot light up is left off instead of leaving the desktop black. In `external` mode, the laptop panel comes back on until a usable external screen is there.
+
 ## Where they sit
 
 Edit `monitor-layout.json`:
