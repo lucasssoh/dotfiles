@@ -1,0 +1,68 @@
+{
+  "schema": "coucou-theme/1",
+  "name": "Abysse",
+  "font": "Chakra Petch",
+  "geometry": {
+    "outline-width": 3,
+    "corners": "cut"
+  },
+  "folder": "#45dcff",
+  "modes": {
+    "dark": {
+      "surfaces": {
+        "panel": "#10131f",
+        "card": "#1a1f30",
+        "card-hover": "#23293d",
+        "card-raised": "#2d344b",
+        "card-sunken": "#0a0c15"
+      },
+      "text": {
+        "primary": "#eaf0fb",
+        "secondary": "#bcc6dc",
+        "muted": "#8691aa",
+        "faint": "#59637a",
+        "on-accent": "#00121a"
+      },
+      "accents": {
+        "active": "#45dcff",
+        "highlight": "#ff6fb0",
+        "success": "#6ee9ad",
+        "info": "#93a8ff",
+        "warning": "#ffcc62",
+        "danger": "#ff6272",
+        "magenta": "#ff6fb0",
+        "cyan": "#ff6fb0"
+      },
+      "outline": "#000000",
+      "shadow": "#000000"
+    },
+    "light": {
+      "surfaces": {
+        "panel": "#eef3fb",
+        "card": "#dde6f4",
+        "card-hover": "#d0dbee",
+        "card-raised": "#c3d0e7",
+        "card-sunken": "#f7faff"
+      },
+      "text": {
+        "primary": "#111a2e",
+        "secondary": "#36415c",
+        "muted": "#5f6a85",
+        "faint": "#929cb4",
+        "on-accent": "#ffffff"
+      },
+      "accents": {
+        "active": "#0076a8",
+        "highlight": "#b8246b",
+        "success": "#1f7a52",
+        "info": "#3d4fc0",
+        "warning": "#8a5c00",
+        "danger": "#c0283c",
+        "magenta": "#b8246b",
+        "cyan": "#b8246b"
+      },
+      "outline": "#111a2e",
+      "shadow": "#111a2e"
+    }
+  }
+}

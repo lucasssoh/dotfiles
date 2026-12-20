@@ -21,7 +21,7 @@ The Dark mode tile in [Balise](../bar/balise.md) switches the shell, GTK apps an
 
 ## Theme files
 
-Each theme is one file in `~/.config/hypr/themes/<id>.json`, with one schema and both light and dark modes in the same file. Eighteen ship with the shell: `coucou` (the default, Neovim's coucou palette), `pastel`, `cuivre-cyan`, and bamboo, catppuccin, darkvoid, dracula, everforest, gruvbox, jellybeans-nvim, kanagawa, melange, nightfox, nord, oceanic-next, onedark, rose-pine and tokyonight. Add your own next to them.
+Each theme is one file in `~/.config/hypr/themes/<id>.json`, with one schema and both light and dark modes in the same file. Twenty-two ship with the shell: `coucou` (the default, Neovim's coucou palette), `pastel`, `cuivre-cyan`, bamboo, catppuccin, darkvoid, dracula, everforest, gruvbox, jellybeans-nvim, kanagawa, melange, nightfox, nord, oceanic-next, onedark, rose-pine and tokyonight, and four for gaming machines with cut corners and the Chakra Petch font: `braise`, `volt`, `abysse` and `arcade`. Add your own next to them.
 
 ```json
 {

@@ -1,0 +1,68 @@
+{
+  "schema": "coucou-theme/1",
+  "name": "Arcade",
+  "font": "Chakra Petch",
+  "geometry": {
+    "outline-width": 3,
+    "corners": "cut"
+  },
+  "folder": "#f2b632",
+  "modes": {
+    "dark": {
+      "surfaces": {
+        "panel": "#1d1b22",
+        "card": "#2a2731",
+        "card-hover": "#34303d",
+        "card-raised": "#3f3a49",
+        "card-sunken": "#141218"
+      },
+      "text": {
+        "primary": "#f5ecd9",
+        "secondary": "#d6ccb6",
+        "muted": "#a39983",
+        "faint": "#706858",
+        "on-accent": "#1d1b22"
+      },
+      "accents": {
+        "active": "#f2b632",
+        "highlight": "#e4553d",
+        "success": "#7cc576",
+        "info": "#5f8df0",
+        "warning": "#f2b632",
+        "danger": "#e4553d",
+        "magenta": "#e4553d",
+        "cyan": "#5f8df0"
+      },
+      "outline": "#000000",
+      "shadow": "#000000"
+    },
+    "light": {
+      "surfaces": {
+        "panel": "#f6eedb",
+        "card": "#ece0c6",
+        "card-hover": "#e4d5b6",
+        "card-raised": "#dacaa6",
+        "card-sunken": "#fcf7ec"
+      },
+      "text": {
+        "primary": "#1d1b22",
+        "secondary": "#45404d",
+        "muted": "#6f6875",
+        "faint": "#a39c96",
+        "on-accent": "#ffffff"
+      },
+      "accents": {
+        "active": "#d2412b",
+        "highlight": "#2f5ec4",
+        "success": "#2f7a3a",
+        "info": "#2f5ec4",
+        "warning": "#9a6a00",
+        "danger": "#b8301f",
+        "magenta": "#b8301f",
+        "cyan": "#2f5ec4"
+      },
+      "outline": "#1d1b22",
+      "shadow": "#1d1b22"
+    }
+  }
+}

@@ -55,5 +55,30 @@ else
     added=1
 fi
 
+# Chakra Petch, the chamfered face of the themes that cut their corners
+# (Braise, Volt, Abysse, Arcade). Static TTFs, the four weights the shell
+# uses, pinned like Fredoka.
+CHAKRA_COMMIT="eda3fe521878f70de0e2d91fd6d800f93f8c4758"
+CHAKRA_SHA256=(
+    "Regular 98fcd638baa5c81ff0316b7538ce330ee3b23b1302726de3526d5933a8ecf986"
+    "Medium d480f4f97405fac3600652e2e14fd0b14339031c0af4da11582994878f04d919"
+    "SemiBold 45264de3204ddbd5fb3e14a2402acd5c630d16650ae5fc221d2c52da46a6734b"
+    "Bold 65fbf76d95651697275e19db4d717c0e95a789ddd3476478b05292104db278a0"
+)
+if fc-list : family | grep -iF "Chakra Petch" >/dev/null; then
+    info "Chakra Petch already installed"
+else
+    info "downloading Chakra Petch"
+    mkdir -p "$FONT_DIR/ChakraPetch"
+    for entry in "${CHAKRA_SHA256[@]}"; do
+        weight="${entry%% *}"
+        sum="${entry#* }"
+        curl -fsSL "https://raw.githubusercontent.com/google/fonts/$CHAKRA_COMMIT/ofl/chakrapetch/ChakraPetch-$weight.ttf" -o "$tmp/ChakraPetch-$weight.ttf"
+        echo "$sum  $tmp/ChakraPetch-$weight.ttf" | sha256sum -c -
+        cp "$tmp/ChakraPetch-$weight.ttf" "$FONT_DIR/ChakraPetch/ChakraPetch-$weight.ttf"
+    done
+    added=1
+fi
+
 [ "$added" = 1 ] && fc-cache -f "$FONT_DIR"
 ok "fonts in place"

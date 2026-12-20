@@ -1,6 +1,6 @@
 name     = "fonts"
 layer    = "core"
-summary  = "UI and icon fonts: MiSans, Adwaita Mono, JetBrains Mono, Iosevka, Cascadia Code, GoogleSansCode, Phosphor, Lucide, MingCute"
+summary  = "UI and icon fonts: MiSans, Fredoka, Chakra Petch, Adwaita Mono, JetBrains Mono, Iosevka, Cascadia Code, GoogleSansCode, Phosphor, Lucide, MingCute"
 
 [packages]
 dnf = [

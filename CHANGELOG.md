@@ -6,6 +6,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 
 ### Added
 
+- **Themes:** four themes for gaming machines, Braise, Volt, Abysse and Arcade, in Ink with cut corners and the Chakra Petch font.
 - **Themes:** an Ink theme can cut its corners at 45° instead of rounding them, with `"corners": "cut"` in its `geometry`: the bar, the drawers, their tiles, the notifications and the windows follow.
 
 ## 3.4.0 (December 20 2026)

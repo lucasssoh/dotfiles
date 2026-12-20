@@ -1,0 +1,68 @@
+{
+  "schema": "coucou-theme/1",
+  "name": "Braise",
+  "font": "Chakra Petch",
+  "geometry": {
+    "outline-width": 3,
+    "corners": "cut"
+  },
+  "folder": "#ff7a45",
+  "modes": {
+    "dark": {
+      "surfaces": {
+        "panel": "#1a1412",
+        "card": "#2a201c",
+        "card-hover": "#352925",
+        "card-raised": "#40322d",
+        "card-sunken": "#120d0c"
+      },
+      "text": {
+        "primary": "#f6ece4",
+        "secondary": "#d4c3b8",
+        "muted": "#a08f84",
+        "faint": "#6f6159",
+        "on-accent": "#1a0a04"
+      },
+      "accents": {
+        "active": "#ff7a45",
+        "highlight": "#ffc145",
+        "success": "#9bd17f",
+        "info": "#84aef5",
+        "warning": "#ffc145",
+        "danger": "#ff5a5f",
+        "magenta": "#ff5a5f",
+        "cyan": "#84aef5"
+      },
+      "outline": "#000000",
+      "shadow": "#000000"
+    },
+    "light": {
+      "surfaces": {
+        "panel": "#fbf3ea",
+        "card": "#f1e4d6",
+        "card-hover": "#ead9c8",
+        "card-raised": "#e2cdb9",
+        "card-sunken": "#fffaf4"
+      },
+      "text": {
+        "primary": "#2a1a12",
+        "secondary": "#5a4234",
+        "muted": "#86705f",
+        "faint": "#b09a88",
+        "on-accent": "#ffffff"
+      },
+      "accents": {
+        "active": "#d9531e",
+        "highlight": "#b87400",
+        "success": "#3f7d2c",
+        "info": "#2f62b8",
+        "warning": "#b87400",
+        "danger": "#c4303a",
+        "magenta": "#c4303a",
+        "cyan": "#2f62b8"
+      },
+      "outline": "#2a1a12",
+      "shadow": "#2a1a12"
+    }
+  }
+}
