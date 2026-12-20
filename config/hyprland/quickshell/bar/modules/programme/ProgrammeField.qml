@@ -1,10 +1,19 @@
 import QtQuick
 import "../../services"
 import "../../theme"
+import ".."   // CutPane
 
 // A one-line text field in the drawers' look, with a placeholder.
 // `accepted` on Enter.
 Rectangle {
+    CutPane {
+        visible: IslandStyle.cut
+        z: -1
+        radius: parent.radius
+        fillColor: parent.cutFill
+        strokeWidth: parent.cutStroke
+        strokeColor: parent.border.color
+    }
     id: field
 
     property alias text: input.text
@@ -14,8 +23,10 @@ Rectangle {
     width: parent ? parent.width : 200
     height: 40
     radius: IslandStyle.round(12)
-    color: DrawerTheme.card
-    border.width: DrawerTheme.edgeWidth(input.activeFocus ? 1 : 0)
+    readonly property color cutFill: DrawerTheme.card
+    color: IslandStyle.cut ? "transparent" : cutFill
+    readonly property real cutStroke: DrawerTheme.edgeWidth(input.activeFocus ? 1 : 0)
+    border.width: IslandStyle.cut ? 0 : cutStroke
     border.color: DrawerTheme.edgeColour(DrawerTheme.secondary)
     TextInput {
         id: input

@@ -26,6 +26,14 @@ Rectangle {
     width: ListView.view ? ListView.view.width : 0
     height: 58
     radius: IslandStyle.tileRadius
+    CutPane {
+        visible: IslandStyle.cut
+        z: -1
+        radius: IslandStyle.tileRadius
+        fillColor: parent.rowFill
+        strokeWidth: DrawerTheme.edgeWidth(row.connected ? 1 : 0)
+        strokeColor: DrawerTheme.edgeColour(DrawerTheme.activeEdge)
+    }
 
     // Same glass edge every other block in this bar now carries --
     // see GlassCard.qml. Only the block itself goes through the lens;
@@ -37,12 +45,13 @@ Rectangle {
     // the layer is allocated only for the one element in play.
     // The connected row takes the "active" veil rather than the old
     // inverted block -- same rule as the home tiles (DrawerTheme V3).
-    color: row.connected
+    readonly property color rowFill: row.connected
         ? (rowArea.containsMouse ? DrawerTheme.activeFillHover : DrawerTheme.activeFill)
         : (rowArea.containsMouse ? DrawerTheme.cardHover : DrawerTheme.card)
+    color: IslandStyle.cut ? "transparent" : rowFill
     Behavior on color { ColorAnimation { duration: 120 } }
     // Connected: a stronger veil and a fine edge, only the disc inverts (V3).
-    border.width: DrawerTheme.edgeWidth(row.connected ? 1 : 0)
+    border.width: IslandStyle.cut ? 0 : DrawerTheme.edgeWidth(row.connected ? 1 : 0)
     CartoonGloss { active: row.connected }
     border.color: DrawerTheme.edgeColour(DrawerTheme.activeEdge)
     MouseArea {

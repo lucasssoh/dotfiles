@@ -39,11 +39,18 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
 
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+            }
             y: -edge.tuck
             width: edge.width
             height: edge.height + edge.tuck
             radius: IslandStyle.round(16)
-            color: Qt.rgba(DrawerTheme.paneTop.r, DrawerTheme.paneTop.g, DrawerTheme.paneTop.b, DrawerTheme.paneTop.a * edge.alpha)
+            readonly property color cutFill: Qt.rgba(DrawerTheme.paneTop.r, DrawerTheme.paneTop.g, DrawerTheme.paneTop.b, DrawerTheme.paneTop.a * edge.alpha)
+            color: IslandStyle.cut ? "transparent" : cutFill
             PaneEdge {
                 radius: IslandStyle.round(16)
                 highlight: false

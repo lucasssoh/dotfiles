@@ -1,6 +1,7 @@
 import QtQuick
 import "../../theme"
 import "../../services"
+import ".."   // CutPane
 
 // Today: the session under way, the next one, a session started now, and
 // what comes after. Nothing is suggested unless asked for ("c'est moi qui
@@ -54,12 +55,22 @@ Column {
 
     // ---- nothing set up yet ------------------------------------------------
     Rectangle {
+        CutPane {
+            visible: IslandStyle.cut
+            z: -1
+            radius: parent.radius
+            fillColor: parent.cutFill
+            strokeWidth: parent.cutStroke
+            strokeColor: parent.border.color
+        }
         visible: root.b.daemonConnected && root.b.setupNeeded
         width: parent.width
         height: setupCol.implicitHeight + 36
         radius: IslandStyle.round(20)
-        color: DrawerTheme.card
-        border.width: DrawerTheme.edgeWidth()
+        readonly property color cutFill: DrawerTheme.card
+        color: IslandStyle.cut ? "transparent" : cutFill
+        readonly property real cutStroke: DrawerTheme.edgeWidth()
+        border.width: IslandStyle.cut ? 0 : cutStroke
         border.color: DrawerTheme.edgeColour()
         Column {
             id: setupCol
@@ -74,12 +85,22 @@ Column {
 
     // ---- Later holds -----------------------------------------------------
     Rectangle {
+        CutPane {
+            visible: IslandStyle.cut
+            z: -1
+            radius: parent.radius
+            fillColor: parent.cutFill
+            strokeWidth: parent.cutStroke
+            strokeColor: parent.border.color
+        }
         visible: root.b.daemonConnected && root.b.away !== "" && !root.active
         width: parent.width
         height: 64
         radius: IslandStyle.round(20)
-        color: DrawerTheme.clear(DrawerTheme.card)
-        border.width: 1
+        readonly property color cutFill: DrawerTheme.clear(DrawerTheme.card)
+        color: IslandStyle.cut ? "transparent" : cutFill
+        readonly property real cutStroke: 1
+        border.width: IslandStyle.cut ? 0 : cutStroke
         border.color: DrawerTheme.faint
         ProgrammeText {
             x: 18
@@ -108,11 +129,21 @@ Column {
         Label { text: root.b.tr("Under way", "En cours") }
         // Outlined like "Next", no solid fill.
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+                strokeWidth: parent.cutStroke
+                strokeColor: parent.border.color
+            }
             width: parent.width
             height: activeCol.implicitHeight + 36
             radius: IslandStyle.round(20)
-            color: DrawerTheme.clear(DrawerTheme.card)
-            border.width: DrawerTheme.edgeWidth(1)
+            readonly property color cutFill: DrawerTheme.clear(DrawerTheme.card)
+            color: IslandStyle.cut ? "transparent" : cutFill
+            readonly property real cutStroke: DrawerTheme.edgeWidth(1)
+            border.width: IslandStyle.cut ? 0 : cutStroke
             border.color: DrawerTheme.edgeColour(DrawerTheme.faint)
             Column {
                 id: activeCol
@@ -164,12 +195,22 @@ Column {
 
     // ---- just closed: a way back -------------------------------------------
     Rectangle {
+        CutPane {
+            visible: IslandStyle.cut
+            z: -1
+            radius: parent.radius
+            fillColor: parent.cutFill
+            strokeWidth: parent.cutStroke
+            strokeColor: parent.border.color
+        }
         visible: root.b.justClosed !== ""
         width: parent.width
         height: 56
         radius: IslandStyle.round(20)
-        color: DrawerTheme.card
-        border.width: DrawerTheme.edgeWidth()
+        readonly property color cutFill: DrawerTheme.card
+        color: IslandStyle.cut ? "transparent" : cutFill
+        readonly property real cutStroke: DrawerTheme.edgeWidth()
+        border.width: IslandStyle.cut ? 0 : cutStroke
         border.color: DrawerTheme.edgeColour()
         ProgrammeText {
             anchors.verticalCenter: parent.verticalCenter
@@ -193,12 +234,22 @@ Column {
         spacing: 10
         Label { visible: root.next !== null; text: root.b.tr("Next", "Ensuite") }
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+                strokeWidth: parent.cutStroke
+                strokeColor: parent.border.color
+            }
             visible: root.next !== null
             width: parent.width
             height: nextCol.implicitHeight + 32
             radius: IslandStyle.round(20)
-            color: DrawerTheme.clear(DrawerTheme.card)
-            border.width: DrawerTheme.edgeWidth(1)
+            readonly property color cutFill: DrawerTheme.clear(DrawerTheme.card)
+            color: IslandStyle.cut ? "transparent" : cutFill
+            readonly property real cutStroke: DrawerTheme.edgeWidth(1)
+            border.width: IslandStyle.cut ? 0 : cutStroke
             border.color: DrawerTheme.edgeColour(DrawerTheme.faint)
             Column {
                 id: nextCol
@@ -308,12 +359,22 @@ Column {
 
         // A session now, on what you choose: the most useful work first.
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+                strokeWidth: parent.cutStroke
+                strokeColor: parent.border.color
+            }
             width: parent.width
             height: 52
             radius: IslandStyle.round(20)
-            color: startHit.containsMouse ? DrawerTheme.cardHover : DrawerTheme.clear(DrawerTheme.cardHover)
+            readonly property color cutFill: startHit.containsMouse ? DrawerTheme.cardHover : DrawerTheme.clear(DrawerTheme.cardHover)
+            color: IslandStyle.cut ? "transparent" : cutFill
             Behavior on color { ColorAnimation { duration: 120 } }
-            border.width: DrawerTheme.edgeWidth(1)
+            readonly property real cutStroke: DrawerTheme.edgeWidth(1)
+            border.width: IslandStyle.cut ? 0 : cutStroke
             border.color: DrawerTheme.edgeColour(DrawerTheme.faint)
             ProgrammeText {
                 x: 18

@@ -37,14 +37,24 @@ Item {
         height: 30
 
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+                strokeWidth: parent.cutStroke
+                strokeColor: parent.border.color
+            }
             id: backBtn
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             width: 28
             height: 28
             radius: IslandStyle.round(9)
-            color: backArea.containsMouse ? DrawerTheme.cardRaised : DrawerTheme.card
-            border.width: DrawerTheme.edgeWidth()
+            readonly property color cutFill: backArea.containsMouse ? DrawerTheme.cardRaised : DrawerTheme.card
+            color: IslandStyle.cut ? "transparent" : cutFill
+            readonly property real cutStroke: DrawerTheme.edgeWidth()
+            border.width: IslandStyle.cut ? 0 : cutStroke
             border.color: DrawerTheme.edgeColour()
             Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -150,14 +160,24 @@ Item {
             Item { width: 1; height: 4; visible: offRow.visible }
 
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                    strokeWidth: parent.cutStroke
+                    strokeColor: parent.border.color
+                }
                 id: offRow
                 RevealPop { item: offRow; index: 4 }
                 visible: !!root.screen && root.screen.canPowerOff
                 width: parent.width
                 height: 50
                 radius: IslandStyle.round(20)
-                color: offArea.containsMouse ? DrawerTheme.cardHover : DrawerTheme.card
-                border.width: DrawerTheme.edgeWidth()
+                readonly property color cutFill: offArea.containsMouse ? DrawerTheme.cardHover : DrawerTheme.card
+                color: IslandStyle.cut ? "transparent" : cutFill
+                readonly property real cutStroke: DrawerTheme.edgeWidth()
+                border.width: IslandStyle.cut ? 0 : cutStroke
                 border.color: DrawerTheme.edgeColour()
                 Behavior on color { ColorAnimation { duration: 120 } }
 

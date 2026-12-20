@@ -44,6 +44,14 @@ Rectangle {
     signal activatedSecondary()
 
     radius: IslandStyle.tileRadius
+    CutPane {
+        visible: IslandStyle.cut
+        z: -1
+        radius: IslandStyle.tileRadius
+        fillColor: parent.tileFill
+        strokeWidth: DrawerTheme.edgeWidth(tile.active ? 1 : 0)
+        strokeColor: DrawerTheme.edgeColour(DrawerTheme.activeEdge)
+    }
 
     // Same glass edge every other block in this bar now carries -- see
     // GlassCard.qml. Only while this is HOVERED or ON: the glass is a
@@ -59,10 +67,11 @@ Rectangle {
     // the inverse one, the way HyperOS control-centre tiles light up and
     // the way the bar's active workspace already reads. Hover is a small
     // step in the same direction on either side.
-    color: DrawerTheme.tileFill(tile.active, mouseArea.containsMouse, tile.pastel)
+    readonly property color tileFill: DrawerTheme.tileFill(tile.active, mouseArea.containsMouse, tile.pastel)
+    color: IslandStyle.cut ? "transparent" : tileFill
     Behavior on color { ColorAnimation { duration: 120 } }
     // On: a stronger veil and a fine edge, not a block of `on` (V3).
-    border.width: DrawerTheme.edgeWidth(tile.active ? 1 : 0)
+    border.width: IslandStyle.cut ? 0 : DrawerTheme.edgeWidth(tile.active ? 1 : 0)
     border.color: DrawerTheme.edgeColour(DrawerTheme.activeEdge)
     readonly property color fg: tile.active ? DrawerTheme.activeInk : DrawerTheme.primary
 

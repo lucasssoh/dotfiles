@@ -151,12 +151,22 @@ Item {
 
         // ---- the faders -----------------------------------------------
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+                strokeWidth: parent.cutStroke
+                strokeColor: parent.border.color
+            }
             id: eqCard
             width: parent.width
             height: 132
             radius: IslandStyle.round(14)
-            color: DrawerTheme.card
-            border.width: DrawerTheme.edgeWidth()
+            readonly property color cutFill: DrawerTheme.card
+            color: IslandStyle.cut ? "transparent" : cutFill
+            readonly property real cutStroke: DrawerTheme.edgeWidth()
+            border.width: IslandStyle.cut ? 0 : cutStroke
             border.color: DrawerTheme.edgeColour()
             RevealPop { item: eqCard; index: 2 }
 

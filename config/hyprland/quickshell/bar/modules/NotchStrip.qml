@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 
 // The notch style's strip along the screen edge, the central island hanging
 // from it joined by concave fillets. The island's own pane draws the
@@ -27,6 +28,8 @@ Item {
     onNotchColorChanged: notchCanvas.requestPaint()
     onOutlineChanged: notchCanvas.requestPaint()
     onOutlineColourChanged: notchCanvas.requestPaint()
+    readonly property bool cut: IslandStyle.cut
+    onCutChanged: notchCanvas.requestPaint()
 
     Canvas {
         id: notchCanvas
@@ -54,7 +57,39 @@ Item {
             }
             ctx.fillRect(0, 0, left, s);
             ctx.fillRect(right, 0, width - right, s);
-            if (r > 0) {
+            if (r > 0 && band.cut) {
+                // Cut corners: straight fillets of the same depth.
+                const c = IslandStyle.cutSize(r);
+                ctx.beginPath();
+                ctx.moveTo(left - c, s);
+                ctx.lineTo(left + 1, s);
+                ctx.lineTo(left + 1, s + c);
+                ctx.lineTo(left, s + c);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(right + c, s);
+                ctx.lineTo(right - 1, s);
+                ctx.lineTo(right - 1, s + c);
+                ctx.lineTo(right, s + c);
+                ctx.closePath();
+                ctx.fill();
+                const w = band.outline;
+                if (w > 0) {
+                    const h = w / 2, e = c - h * (Math.SQRT2 - 1);
+                    const oc = band.outlineColour;
+                    ctx.lineWidth = w;
+                    ctx.strokeStyle = "rgba(" + Math.round(oc.r * 255) + "," + Math.round(oc.g * 255) + "," + Math.round(oc.b * 255) + "," + oc.a + ")";
+                    ctx.beginPath();
+                    ctx.moveTo(left + h, s + e);
+                    ctx.lineTo(left - e, s - h);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(right - h, s + e);
+                    ctx.lineTo(right + e, s - h);
+                    ctx.stroke();
+                }
+            } else if (r > 0) {
                 ctx.beginPath();
                 // 1 px under the island's pane, so no seam shows between.
                 ctx.moveTo(left - r, s);

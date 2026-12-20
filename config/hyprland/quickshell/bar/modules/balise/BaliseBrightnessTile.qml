@@ -1,6 +1,7 @@
 import QtQuick
 import "../../theme"
 import "../../services"
+import ".."   // CutPane
 
 // Brightness as a tall tile beside the connectivity grid -- the HyperOS
 // control-centre column (the "tuile verticale" of the mockups). Same
@@ -36,7 +37,13 @@ Rectangle {
     }
 
     radius: IslandStyle.tileRadius
-    color: DrawerTheme.cardRaised
+    color: IslandStyle.cut ? "transparent" : DrawerTheme.cardRaised
+    CutPane {
+        visible: IslandStyle.cut
+        z: -1
+        radius: tile.radius
+        fillColor: DrawerTheme.cardRaised
+    }
     // Cartoon: inked like the tiles beside it, filled with the theme's
     // sun colour, and a line of ink on the level's surface.
     readonly property real ink: ShellTheme.outline
@@ -78,7 +85,12 @@ Rectangle {
             width: tile.width - 2 * tile.ink
             height: tile.height - 2 * tile.ink
             radius: Math.max(0, tile.radius - tile.ink)
-            color: tile.fillColour
+            color: IslandStyle.cut ? "transparent" : tile.fillColour
+            CutPane {
+                visible: IslandStyle.cut
+                radius: Math.max(0, tile.radius - tile.ink)
+                fillColor: tile.fillColour
+            }
         }
         // The surface, under the outline's own top and bottom.
         Rectangle {
@@ -95,9 +107,16 @@ Rectangle {
         visible: tile.ink > 0
         radius: tile.radius
         color: "transparent"
-        border.width: tile.ink
+        border.width: IslandStyle.cut ? 0 : tile.ink
         border.color: DrawerTheme.edgeColour()
         z: 1
+        CutPane {
+            visible: IslandStyle.cut
+            radius: tile.radius
+            fillColor: "transparent"
+            strokeWidth: tile.ink
+            strokeColor: DrawerTheme.edgeColour()
+        }
     }
 
     Text {

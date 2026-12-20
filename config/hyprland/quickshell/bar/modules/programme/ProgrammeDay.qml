@@ -1,6 +1,7 @@
 import QtQuick
 import "../../theme"
 import "../../services"
+import ".."   // CutPane
 
 // A day's rows, as the service sends them: courses filled, sessions
 // outlined, optional slots dashed, each under its hour.
@@ -32,11 +33,21 @@ Column {
             }
 
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                    strokeWidth: parent.cutStroke
+                    strokeColor: parent.border.color
+                }
                 width: line.width - 58
                 height: block.implicitHeight + 16
                 radius: IslandStyle.round(12)
-                color: line.r.type === "course" ? DrawerTheme.card : "transparent"
-                border.width: DrawerTheme.edgeWidth(line.r.type === "session" ? 1 : 0)
+                readonly property color cutFill: line.r.type === "course" ? DrawerTheme.card : "transparent"
+                color: IslandStyle.cut ? "transparent" : cutFill
+                readonly property real cutStroke: DrawerTheme.edgeWidth(line.r.type === "session" ? 1 : 0)
+                border.width: IslandStyle.cut ? 0 : cutStroke
                 border.color: DrawerTheme.edgeColour(DrawerTheme.primary)
                 Canvas {
                     anchors.fill: parent

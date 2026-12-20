@@ -197,6 +197,12 @@ Item {
     // (all three sit in the same `tools` pill and now share the one
     // rounded-but-not-capsule corner), plus GlassRim's edge below.
     Rectangle {
+        CutPane {
+            visible: IslandStyle.cut
+            z: -1
+            radius: parent.radius
+            fillColor: parent.cutFill
+        }
         id: badge
         anchors.centerIn: parent
         width: Math.max(label.implicitWidth + root.padding, root.minWidth)
@@ -216,7 +222,8 @@ Item {
         // still the rule these three share.
         height: 22
         radius: IslandStyle.round(6)
-        color: "transparent"
+        readonly property color cutFill: "transparent"
+        color: IslandStyle.cut ? "transparent" : cutFill
 
         // One GlassChip in place of the bottom+top GlassRim pair, same
         // swap and same 0.40/0.18 balance as Hdr.qml's own -- and a

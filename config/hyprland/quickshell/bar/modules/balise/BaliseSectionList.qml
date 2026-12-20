@@ -71,6 +71,14 @@ Item {
         height: 30
 
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+                strokeWidth: parent.cutStroke
+                strokeColor: parent.border.color
+            }
             id: backBtn
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
@@ -85,8 +93,10 @@ Item {
             // state cue, not decoration, so a zone nobody is touching and
             // nothing has switched on carries no edge at all. It also means
             // the layer is allocated only for the one element in play.
-            color: backArea.containsMouse ? DrawerTheme.cardRaised : DrawerTheme.card
-            border.width: DrawerTheme.edgeWidth()
+            readonly property color cutFill: backArea.containsMouse ? DrawerTheme.cardRaised : DrawerTheme.card
+            color: IslandStyle.cut ? "transparent" : cutFill
+            readonly property real cutStroke: DrawerTheme.edgeWidth()
+            border.width: IslandStyle.cut ? 0 : cutStroke
             border.color: DrawerTheme.edgeColour()
             Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -188,6 +198,14 @@ Item {
     }
 
     Rectangle {
+        CutPane {
+            visible: IslandStyle.cut
+            z: -1
+            radius: parent.radius
+            fillColor: parent.cutFill
+            strokeWidth: parent.cutStroke
+            strokeColor: parent.border.color
+        }
         id: masterCard
         RevealPop { item: masterCard; index: 1 }
         visible: root.showMaster
@@ -205,8 +223,10 @@ Item {
         // state cue, not decoration, so a zone nobody is touching and
         // nothing has switched on carries no edge at all. It also means
         // the layer is allocated only for the one element in play.
-        color: masterArea.containsMouse ? DrawerTheme.cardHover : DrawerTheme.card
-        border.width: DrawerTheme.edgeWidth()
+        readonly property color cutFill: masterArea.containsMouse ? DrawerTheme.cardHover : DrawerTheme.card
+        color: IslandStyle.cut ? "transparent" : cutFill
+        readonly property real cutStroke: DrawerTheme.edgeWidth()
+        border.width: IslandStyle.cut ? 0 : cutStroke
         border.color: DrawerTheme.edgeColour()
         Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -245,6 +265,14 @@ Item {
         // Same track+thumb switch NotificationCenter.qml's own DND toggle
         // uses, so every switch in this bar is literally the same control.
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+                strokeWidth: parent.cutStroke
+                strokeColor: parent.border.color
+            }
             id: masterTrack
             anchors.right: parent.right
             anchors.rightMargin: 16
@@ -252,17 +280,29 @@ Item {
             width: 40
             height: 22
             radius: IslandStyle.round(11)
-            color: root.masterChecked ? root.accent : DrawerTheme.ink(0.18)
-            border.width: DrawerTheme.edgeWidth()
+            readonly property color cutFill: root.masterChecked ? root.accent : DrawerTheme.ink(0.18)
+            color: IslandStyle.cut ? "transparent" : cutFill
+            readonly property real cutStroke: DrawerTheme.edgeWidth()
+            border.width: IslandStyle.cut ? 0 : cutStroke
             border.color: DrawerTheme.edgeColour()
             Behavior on color { ColorAnimation { duration: 120 } }
 
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                    strokeWidth: parent.cutStroke
+                    strokeColor: parent.border.color
+                }
                 width: 18
                 height: 18
                 radius: IslandStyle.round(9)
-                color: DrawerTheme.onInk
-                border.width: DrawerTheme.edgeWidth()
+                readonly property color cutFill: DrawerTheme.onInk
+                color: IslandStyle.cut ? "transparent" : cutFill
+                readonly property real cutStroke: DrawerTheme.edgeWidth()
+                border.width: IslandStyle.cut ? 0 : cutStroke
                 border.color: DrawerTheme.edgeColour()
                 anchors.verticalCenter: parent.verticalCenter
                 x: root.masterChecked ? parent.width - width - 2 : 2

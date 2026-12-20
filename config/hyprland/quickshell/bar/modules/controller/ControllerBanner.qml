@@ -45,10 +45,17 @@ Item {
             spacing: 12
 
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                }
                 width: 30
                 height: 30
                 radius: IslandStyle.round(15)
-                color: DrawerTheme.card
+                readonly property color cutFill: DrawerTheme.card
+                color: IslandStyle.cut ? "transparent" : cutFill
                 Text {
                     anchors.centerIn: parent
                     renderType: Text.NativeRendering

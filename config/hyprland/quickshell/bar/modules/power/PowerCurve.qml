@@ -1,6 +1,7 @@
 import QtQuick
 import "../../theme"
 import "../../services"
+import ".."   // CutPane
 
 // The charge history chart: battery level over time, on a fixed 0-100
 // axis, with the line coloured by what the battery was doing -- blue
@@ -118,12 +119,22 @@ Item {
 
     // Cartoon inks the plot itself, like a panel inside the drawer.
     Rectangle {
+        CutPane {
+            visible: IslandStyle.cut
+            z: -1
+            radius: parent.radius
+            fillColor: parent.cutFill
+            strokeWidth: parent.cutStroke
+            strokeColor: parent.border.color
+        }
         visible: ShellTheme.cartoon
         width: root.plotWidth
         height: root.plotHeight
         radius: Math.min(IslandStyle.tileRadius, height / 2)
-        color: "transparent"
-        border.width: ShellTheme.outline
+        readonly property color cutFill: "transparent"
+        color: IslandStyle.cut ? "transparent" : cutFill
+        readonly property real cutStroke: ShellTheme.outline
+        border.width: IslandStyle.cut ? 0 : cutStroke
         border.color: DrawerTheme.edgeColour()
     }
 
@@ -311,6 +322,14 @@ Item {
     }
 
     Rectangle {
+        CutPane {
+            visible: IslandStyle.cut
+            z: -1
+            radius: parent.radius
+            fillColor: parent.cutFill
+            strokeWidth: parent.cutStroke
+            strokeColor: parent.border.color
+        }
         id: bubble
         visible: root.hoverPoint !== null
         // Sits at the top of the plot, out of the way of a curve that
@@ -320,8 +339,10 @@ Item {
         width: bubbleText.implicitWidth + 16
         height: 20
         radius: IslandStyle.round(10)
-        color: DrawerTheme.accentStrongest
-        border.width: DrawerTheme.edgeWidth()
+        readonly property color cutFill: DrawerTheme.accentStrongest
+        color: IslandStyle.cut ? "transparent" : cutFill
+        readonly property real cutStroke: DrawerTheme.edgeWidth()
+        border.width: IslandStyle.cut ? 0 : cutStroke
         border.color: DrawerTheme.edgeColour()
         // Centred on the crosshair, then clamped so it never hangs off
         // either end of the plot.

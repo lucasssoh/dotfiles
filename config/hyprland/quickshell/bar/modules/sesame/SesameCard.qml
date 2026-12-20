@@ -170,11 +170,21 @@ Item {
                 spacing: 12
 
                 Rectangle {
+                    CutPane {
+                        visible: IslandStyle.cut
+                        z: -1
+                        radius: parent.radius
+                        fillColor: parent.cutFill
+                        strokeWidth: parent.cutStroke
+                        strokeColor: parent.border.color
+                    }
                     width: 42
                     height: 42
                     radius: IslandStyle.round(14)
-                    color: DrawerTheme.card
-                    border.width: DrawerTheme.edgeWidth()
+                    readonly property color cutFill: DrawerTheme.card
+                    color: IslandStyle.cut ? "transparent" : cutFill
+                    readonly property real cutStroke: DrawerTheme.edgeWidth()
+                    border.width: IslandStyle.cut ? 0 : cutStroke
                     border.color: DrawerTheme.edgeColour()
                     Text {
                         anchors.centerIn: parent
@@ -240,12 +250,22 @@ Item {
                         anchors.verticalCenter: askedLabel.verticalCenter
                         spacing: 4
                         Rectangle {
+                            CutPane {
+                                visible: IslandStyle.cut
+                                z: -1
+                                radius: parent.radius
+                                fillColor: parent.cutFill
+                                strokeWidth: parent.cutStroke
+                                strokeColor: parent.border.color
+                            }
                             anchors.verticalCenter: parent.verticalCenter
                             width: tabKey.implicitWidth + 10
                             height: tabKey.implicitHeight + 2
                             radius: IslandStyle.round(5)
-                            color: "transparent"
-                            border.width: 1.5
+                            readonly property color cutFill: "transparent"
+                            color: IslandStyle.cut ? "transparent" : cutFill
+                            readonly property real cutStroke: 1.5
+                            border.width: IslandStyle.cut ? 0 : cutStroke
                             border.color: DrawerTheme.muted
                             Text {
                                 id: tabKey
@@ -268,11 +288,21 @@ Item {
                     }
                 }
                 Rectangle {
+                    CutPane {
+                        visible: IslandStyle.cut
+                        z: -1
+                        radius: parent.radius
+                        fillColor: parent.cutFill
+                        strokeWidth: parent.cutStroke
+                        strokeColor: parent.border.color
+                    }
                     width: parent.width
                     height: steps.height + 10 * 2
                     radius: IslandStyle.round(14)
-                    color: DrawerTheme.card
-                    border.width: DrawerTheme.edgeWidth()
+                    readonly property color cutFill: DrawerTheme.card
+                    color: IslandStyle.cut ? "transparent" : cutFill
+                    readonly property real cutStroke: DrawerTheme.edgeWidth()
+                    border.width: IslandStyle.cut ? 0 : cutStroke
                     border.color: DrawerTheme.edgeColour()
                     Column {
                         id: steps
@@ -302,9 +332,16 @@ Item {
                                 height: body.height + 4
 
                                 Rectangle {
+                                    CutPane {
+                                        visible: IslandStyle.cut
+                                        z: -1
+                                        radius: parent.radius
+                                        fillColor: parent.cutFill
+                                    }
                                     anchors.fill: parent
                                     radius: IslandStyle.round(9)
-                                    color: step.ground
+                                    readonly property color cutFill: step.ground
+                                    color: IslandStyle.cut ? "transparent" : cutFill
                                     Behavior on color { ColorAnimation { duration: 140 } }
                                 }
                                 Text {
@@ -431,12 +468,22 @@ Item {
 
             // Outlined, not filled: the shell keeps away from white slabs.
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                    strokeWidth: parent.cutStroke
+                    strokeColor: parent.border.color
+                }
                 visible: !root.confirm
                 width: parent.width
                 height: 42
                 radius: IslandStyle.round(13)
-                color: "transparent"
-                border.width: DrawerTheme.edgeWidth(field.activeFocus ? 1.5 : 1)
+                readonly property color cutFill: "transparent"
+                color: IslandStyle.cut ? "transparent" : cutFill
+                readonly property real cutStroke: DrawerTheme.edgeWidth(field.activeFocus ? 1.5 : 1)
+                border.width: IslandStyle.cut ? 0 : cutStroke
                 border.color: DrawerTheme.edgeColour(field.activeFocus ? DrawerTheme.primary : DrawerTheme.faint)
                 TextInput {
                     id: field
@@ -483,14 +530,24 @@ Item {
                         { label: root.okLabel, main: true }
                     ]
                     Rectangle {
+                        CutPane {
+                            visible: IslandStyle.cut
+                            z: -1
+                            radius: parent.radius
+                            fillColor: parent.cutFill
+                            strokeWidth: parent.cutStroke
+                            strokeColor: parent.border.color
+                        }
                         required property var modelData
                         width: label.implicitWidth + 36
                         height: 36
                         radius: IslandStyle.round(18)
-                        color: modelData.main
+                        readonly property color cutFill: modelData.main
                             ? (hover.containsMouse ? Qt.darker(DrawerTheme.on, DrawerTheme.dark ? 1.08 : 0.8) : DrawerTheme.on)
                             : (hover.containsMouse ? DrawerTheme.cardHover : DrawerTheme.card)
-                        border.width: DrawerTheme.edgeWidth()
+                        color: IslandStyle.cut ? "transparent" : cutFill
+                        readonly property real cutStroke: DrawerTheme.edgeWidth()
+                        border.width: IslandStyle.cut ? 0 : cutStroke
                         border.color: DrawerTheme.edgeColour()
                         Text {
                             id: label

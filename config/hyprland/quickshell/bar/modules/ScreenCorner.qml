@@ -44,7 +44,31 @@ PanelWindow {
     mask: Region { width: 0; height: 0 }
     color: "transparent"
 
+    // A theme that cuts its corners (IslandStyle.cut): a straight cut of
+    // the same depth instead of the arc.
     Shape {
+        visible: IslandStyle.cut
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            id: cutPath
+            readonly property real r: root.radius
+            readonly property real c: IslandStyle.cutSize(r)
+            readonly property real cx: root.atLeft ? 0 : r
+            readonly property real cy: root.atTop ? 0 : r
+            fillColor: "black"
+            strokeColor: "transparent"
+            startX: cx
+            startY: cy
+            PathLine { x: root.atLeft ? cutPath.c : cutPath.r - cutPath.c; y: cutPath.cy }
+            PathLine { x: cutPath.cx; y: root.atTop ? cutPath.c : cutPath.r - cutPath.c }
+            PathLine { x: cutPath.cx; y: cutPath.cy }
+        }
+    }
+
+    Shape {
+        visible: !IslandStyle.cut
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
 

@@ -391,6 +391,14 @@ Item {
         height: 30
 
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+                strokeWidth: parent.cutStroke
+                strokeColor: parent.border.color
+            }
             id: backBtn
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
@@ -405,8 +413,10 @@ Item {
             // state cue, not decoration, so a zone nobody is touching and
             // nothing has switched on carries no edge at all. It also means
             // the layer is allocated only for the one element in play.
-            color: backArea.containsMouse ? DrawerTheme.cardRaised : DrawerTheme.card
-            border.width: DrawerTheme.edgeWidth()
+            readonly property color cutFill: backArea.containsMouse ? DrawerTheme.cardRaised : DrawerTheme.card
+            color: IslandStyle.cut ? "transparent" : cutFill
+            readonly property real cutStroke: DrawerTheme.edgeWidth()
+            border.width: IslandStyle.cut ? 0 : cutStroke
             border.color: DrawerTheme.edgeColour()
             Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -489,11 +499,21 @@ Item {
 
         // ---- status card ----
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+                strokeWidth: parent.cutStroke
+                strokeColor: parent.border.color
+            }
             width: parent.width
             height: 44
             radius: IslandStyle.round(12)
-            color: root.statusConnected ? DrawerTheme.activeFill : DrawerTheme.card
-            border.width: DrawerTheme.edgeWidth(root.statusConnected ? 1 : 0)
+            readonly property color cutFill: root.statusConnected ? DrawerTheme.activeFill : DrawerTheme.card
+            color: IslandStyle.cut ? "transparent" : cutFill
+            readonly property real cutStroke: DrawerTheme.edgeWidth(root.statusConnected ? 1 : 0)
+            border.width: IslandStyle.cut ? 0 : cutStroke
             border.color: DrawerTheme.edgeColour(DrawerTheme.activeEdge)
             Text {
                 anchors.left: parent.left
@@ -541,13 +561,23 @@ Item {
             }
 
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                    strokeWidth: parent.cutStroke
+                    strokeColor: parent.border.color
+                }
                 id: formCard
                 RevealPop { item: formCard; index: 1 }
                 width: parent.width
                 height: formColumn.implicitHeight + 28
                 radius: IslandStyle.round(12)
-                color: DrawerTheme.card
-                border.width: DrawerTheme.edgeWidth()
+                readonly property color cutFill: DrawerTheme.card
+                color: IslandStyle.cut ? "transparent" : cutFill
+                readonly property real cutStroke: DrawerTheme.edgeWidth()
+                border.width: IslandStyle.cut ? 0 : cutStroke
                 border.color: DrawerTheme.edgeColour()
                 Column {
                     id: formColumn
@@ -686,6 +716,14 @@ Item {
                     }
 
                     Rectangle {
+                        CutPane {
+                            visible: IslandStyle.cut
+                            z: -1
+                            radius: parent.radius
+                            fillColor: parent.cutFill
+                            strokeWidth: parent.cutStroke
+                            strokeColor: parent.border.color
+                        }
                         width: parent.width
                         height: 40
                         radius: IslandStyle.round(20)
@@ -697,12 +735,14 @@ Item {
                         // state cue, not decoration, so a zone nobody is touching and
                         // nothing has switched on carries no edge at all. It also means
                         // the layer is allocated only for the one element in play.
-                        color: {
+                        readonly property color cutFill: {
                             if (!root.canSubmit) return DrawerTheme.card;
                             return submitArea.containsMouse ? Qt.rgba(DrawerTheme.on.r, DrawerTheme.on.g, DrawerTheme.on.b, 0.88) : DrawerTheme.on;
                         }
+                        color: IslandStyle.cut ? "transparent" : cutFill
                         Behavior on color { ColorAnimation { duration: 120 } }
-                        border.width: DrawerTheme.edgeWidth()
+                        readonly property real cutStroke: DrawerTheme.edgeWidth()
+                        border.width: IslandStyle.cut ? 0 : cutStroke
                         border.color: DrawerTheme.edgeColour()
                         Text {
                             anchors.centerIn: parent
@@ -745,13 +785,23 @@ Item {
             }
 
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                    strokeWidth: parent.cutStroke
+                    strokeColor: parent.border.color
+                }
                 id: metaCard
                 RevealPop { item: metaCard; index: 2 }
                 width: parent.width
                 height: metaColumn.implicitHeight + 16
                 radius: IslandStyle.round(12)
-                color: DrawerTheme.card
-                border.width: DrawerTheme.edgeWidth()
+                readonly property color cutFill: DrawerTheme.card
+                color: IslandStyle.cut ? "transparent" : cutFill
+                readonly property real cutStroke: DrawerTheme.edgeWidth()
+                border.width: IslandStyle.cut ? 0 : cutStroke
                 border.color: DrawerTheme.edgeColour()
                 Column {
                     id: metaColumn
@@ -816,6 +866,14 @@ Item {
             }
 
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                    strokeWidth: parent.cutStroke
+                    strokeColor: parent.border.color
+                }
                 id: optionsCard
                 RevealPop { item: optionsCard; index: 3 }
                 width: parent.width
@@ -828,8 +886,10 @@ Item {
                 // A toggle row, not a text block: it takes a click and
                 // carries an on/off state, so it keeps the glass -- lit
                 // only while it is actually on.
-                color: DrawerTheme.card
-                border.width: DrawerTheme.edgeWidth()
+                readonly property color cutFill: DrawerTheme.card
+                color: IslandStyle.cut ? "transparent" : cutFill
+                readonly property real cutStroke: DrawerTheme.edgeWidth()
+                border.width: IslandStyle.cut ? 0 : cutStroke
                 border.color: DrawerTheme.edgeColour()
                 Column {
                     anchors.left: parent.left
@@ -866,6 +926,14 @@ Item {
                 // Same track+thumb switch recipe as NotificationCenter.qml's
                 // own DND toggle.
                 Rectangle {
+                    CutPane {
+                        visible: IslandStyle.cut
+                        z: -1
+                        radius: parent.radius
+                        fillColor: parent.cutFill
+                        strokeWidth: parent.cutStroke
+                        strokeColor: parent.border.color
+                    }
                     id: optToggle
                     anchors.right: parent.right
                     anchors.rightMargin: 14
@@ -873,16 +941,25 @@ Item {
                     width: 40
                     height: 22
                     radius: IslandStyle.round(11)
-                    color: root.optionsValue ? root.accent : DrawerTheme.ink(0.18)
-                    border.width: DrawerTheme.edgeWidth()
+                    readonly property color cutFill: root.optionsValue ? root.accent : DrawerTheme.ink(0.18)
+                    color: IslandStyle.cut ? "transparent" : cutFill
+                    readonly property real cutStroke: DrawerTheme.edgeWidth()
+                    border.width: IslandStyle.cut ? 0 : cutStroke
                     border.color: DrawerTheme.edgeColour()
                     Behavior on color { ColorAnimation { duration: 120 } }
 
                     Rectangle {
+                        CutPane {
+                            visible: IslandStyle.cut
+                            z: -1
+                            radius: parent.radius
+                            fillColor: parent.cutFill
+                        }
                         width: 18
                         height: 18
                         radius: IslandStyle.round(9)
-                        color: DrawerTheme.onInk
+                        readonly property color cutFill: DrawerTheme.onInk
+                        color: IslandStyle.cut ? "transparent" : cutFill
                         anchors.verticalCenter: parent.verticalCenter
                         x: root.optionsValue ? parent.width - width - 2 : 2
                         Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
@@ -917,13 +994,23 @@ Item {
             }
 
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                    strokeWidth: parent.cutStroke
+                    strokeColor: parent.border.color
+                }
                 id: shareCard
                 RevealPop { item: shareCard; index: 3 }
                 width: parent.width
                 height: shareColumn.implicitHeight + 28
                 radius: IslandStyle.round(12)
-                color: DrawerTheme.card
-                border.width: DrawerTheme.edgeWidth()
+                readonly property color cutFill: DrawerTheme.card
+                color: IslandStyle.cut ? "transparent" : cutFill
+                readonly property real cutStroke: DrawerTheme.edgeWidth()
+                border.width: IslandStyle.cut ? 0 : cutStroke
                 border.color: DrawerTheme.edgeColour()
                 Column {
                     id: shareColumn
@@ -940,12 +1027,22 @@ Item {
                     // patterns) is painted by the Canvas itself, inside
                     // this plate -- see onPaint.
                     Rectangle {
+                        CutPane {
+                            visible: IslandStyle.cut
+                            z: -1
+                            radius: parent.radius
+                            fillColor: parent.cutFill
+                            strokeWidth: parent.cutStroke
+                            strokeColor: parent.border.color
+                        }
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: 176
                         height: 176
                         radius: IslandStyle.round(8)
-                        color: "#ffffff"
-                        border.width: DrawerTheme.edgeWidth()
+                        readonly property color cutFill: "#ffffff"
+                        color: IslandStyle.cut ? "transparent" : cutFill
+                        readonly property real cutStroke: DrawerTheme.edgeWidth()
+                        border.width: IslandStyle.cut ? 0 : cutStroke
                         border.color: DrawerTheme.edgeColour()
                         visible: !!root.shareMatrix
 

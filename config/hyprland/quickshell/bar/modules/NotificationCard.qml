@@ -96,6 +96,14 @@ Item {
 
     // Cartoon gives each line its own inked card, like the mockups.
     Rectangle {
+        CutPane {
+            visible: IslandStyle.cut
+            z: -1
+            radius: parent.radius
+            fillColor: parent.cutFill
+            strokeWidth: parent.cutStroke
+            strokeColor: parent.border.color
+        }
         id: inked
         visible: ShellTheme.cartoon
         anchors.fill: parent
@@ -106,8 +114,10 @@ Item {
         anchors.topMargin: ShellTheme.cartoon ? 2 : 0
         anchors.bottomMargin: ShellTheme.cartoon ? 2 : 0
         radius: ShellTheme.cartoon ? Math.min(height / 2, IslandStyle.round(24)) : IslandStyle.round(14)
-        color: DrawerTheme.card
-        border.width: ShellTheme.cartoon ? ShellTheme.outline + 1 : 0
+        readonly property color cutFill: DrawerTheme.card
+        color: IslandStyle.cut ? "transparent" : cutFill
+        readonly property real cutStroke: ShellTheme.cartoon ? ShellTheme.outline + 1 : 0
+        border.width: IslandStyle.cut ? 0 : cutStroke
         border.color: DrawerTheme.edgeColour()
     }
 
@@ -115,10 +125,17 @@ Item {
     // cartoon, inside the inked card's outline and with its rounding: the
     // line's full box showed past the card's corners.
     Rectangle {
+        CutPane {
+            visible: IslandStyle.cut
+            z: -1
+            radius: parent.radius
+            fillColor: parent.cutFill
+        }
         anchors.fill: ShellTheme.cartoon ? inked : parent
         anchors.margins: ShellTheme.cartoon ? inked.border.width : 0
         radius: ShellTheme.cartoon ? Math.max(0, inked.radius - inked.border.width) : IslandStyle.round(10)
-        color: DrawerTheme.ink(0.05)
+        readonly property color cutFill: DrawerTheme.ink(0.05)
+        color: IslandStyle.cut ? "transparent" : cutFill
         opacity: hover.hovered ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 150 } }
     }
@@ -132,6 +149,12 @@ Item {
         transform: Translate { id: contentShift }
 
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+            }
             id: iconTile
             visible: card.showIcon
             x: card.inset
@@ -139,7 +162,8 @@ Item {
             width: 28
             height: 28
             radius: IslandStyle.round(8)
-            color: DrawerTheme.cardRaised
+            readonly property color cutFill: DrawerTheme.cardRaised
+            color: IslandStyle.cut ? "transparent" : cutFill
             clip: true
 
             Image {
@@ -239,12 +263,22 @@ Item {
                     }
                 }
                 Rectangle {
+                    CutPane {
+                        visible: IslandStyle.cut
+                        z: -1
+                        radius: parent.radius
+                        fillColor: parent.cutFill
+                        strokeWidth: parent.cutStroke
+                        strokeColor: parent.border.color
+                    }
                     y: 6
                     width: parent.width
                     height: card.thumbHeight
                     radius: IslandStyle.round(12)
-                    color: "transparent"
-                    border.width: 1
+                    readonly property color cutFill: "transparent"
+                    color: IslandStyle.cut ? "transparent" : cutFill
+                    readonly property real cutStroke: 1
+                    border.width: IslandStyle.cut ? 0 : cutStroke
                     border.color: DrawerTheme.ink(DrawerTheme.dark ? 0.07 : 0.08)
                 }
             }
@@ -328,13 +362,20 @@ Item {
                         // In cartoon a rounded button of its own inside the
                         // card, its corners following the card's.
                         Rectangle {
+                            CutPane {
+                                visible: IslandStyle.cut
+                                z: -1
+                                radius: parent.radius
+                                fillColor: parent.cutFill
+                            }
                             anchors.fill: parent
                             anchors.topMargin: ShellTheme.cartoon ? 4 : 0
                             anchors.leftMargin: ShellTheme.cartoon ? 2 : 0
                             anchors.rightMargin: ShellTheme.cartoon ? 2 : 0
-                            color: actionArea.pressed || card.chosenAction === actionCell.index
+                            readonly property color cutFill: actionArea.pressed || card.chosenAction === actionCell.index
                                 ? DrawerTheme.ink(0.12)
                                 : (actionArea.containsMouse ? DrawerTheme.ink(0.06) : DrawerTheme.ink(0))
+                            color: IslandStyle.cut ? "transparent" : cutFill
                             radius: ShellTheme.cartoon ? Math.max(IslandStyle.round(8), inked.radius - inked.border.width - 6) : IslandStyle.round(8)
                             Behavior on color { ColorAnimation { duration: 90 } }
                         }

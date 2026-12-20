@@ -299,11 +299,18 @@ Item {
                 height: 42
 
                 Rectangle {
+                    CutPane {
+                        visible: IslandStyle.cut
+                        z: -1
+                        radius: parent.radius
+                        fillColor: parent.cutFill
+                    }
                     id: badge
                     width: 42
                     height: 42
                     radius: IslandStyle.round(14)
-                    color: DrawerTheme.card
+                    readonly property color cutFill: DrawerTheme.card
+                    color: IslandStyle.cut ? "transparent" : cutFill
                     PadSilhouette {
                         anchors.centerIn: parent
                         width: 24
@@ -366,14 +373,24 @@ Item {
                         Repeater {
                             model: root.tabs
                             Rectangle {
+                                CutPane {
+                                    visible: IslandStyle.cut
+                                    z: -1
+                                    radius: parent.radius
+                                    fillColor: parent.cutFill
+                                    strokeWidth: parent.cutStroke
+                                    strokeColor: parent.border.color
+                                }
                                 required property var modelData
                                 required property int index
                                 readonly property bool on: index === root.tab
                                 width: tabLabel.implicitWidth + 20
                                 height: 24
                                 radius: IslandStyle.round(12)
-                                color: on ? DrawerTheme.cardRaised : "transparent"
-                                border.width: on ? 1.5 : 0
+                                readonly property color cutFill: on ? DrawerTheme.cardRaised : "transparent"
+                                color: IslandStyle.cut ? "transparent" : cutFill
+                                readonly property real cutStroke: on ? 1.5 : 0
+                                border.width: IslandStyle.cut ? 0 : cutStroke
                                 border.color: DrawerTheme.primary
                                 Text {
                                     id: tabLabel
@@ -426,14 +443,24 @@ Item {
 
             // ---- home: Continue ----------------------------------------
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                    strokeWidth: parent.cutStroke
+                    strokeColor: parent.border.color
+                }
                 id: heroCard
                 visible: ControllerState.page === "home" && root.hero !== null
                 readonly property bool on: root.focused("hero", 0)
                 width: parent.width
                 height: 196
                 radius: IslandStyle.round(26)
-                color: on ? DrawerTheme.cardRaised : DrawerTheme.card
-                border.width: DrawerTheme.edgeWidth(on ? 2 : 0)
+                readonly property color cutFill: on ? DrawerTheme.cardRaised : DrawerTheme.card
+                color: IslandStyle.cut ? "transparent" : cutFill
+                readonly property real cutStroke: DrawerTheme.edgeWidth(on ? 2 : 0)
+                border.width: IslandStyle.cut ? 0 : cutStroke
                 CartoonGloss { active: parent.on; opacityScale: 0.7 }
                 border.color: DrawerTheme.edgeColour(on ? DrawerTheme.primary : "transparent")
                 ClippingRectangle {
@@ -528,6 +555,14 @@ Item {
                     Repeater {
                         model: root.shelf
                         Rectangle {
+                            CutPane {
+                                visible: IslandStyle.cut
+                                z: -1
+                                radius: parent.radius
+                                fillColor: parent.cutFill
+                                strokeWidth: parent.cutStroke
+                                strokeColor: parent.border.color
+                            }
                             id: coverCard
                             required property var modelData
                             required property int index
@@ -535,8 +570,10 @@ Item {
                             width: 136
                             height: 210
                             radius: IslandStyle.round(18)
-                            color: on ? DrawerTheme.cardRaised : DrawerTheme.card
-                            border.width: DrawerTheme.edgeWidth(on ? 2 : 0)
+                            readonly property color cutFill: on ? DrawerTheme.cardRaised : DrawerTheme.card
+                            color: IslandStyle.cut ? "transparent" : cutFill
+                            readonly property real cutStroke: DrawerTheme.edgeWidth(on ? 2 : 0)
+                            border.width: IslandStyle.cut ? 0 : cutStroke
                             CartoonGloss { active: parent.on; opacityScale: 0.7 }
                             border.color: DrawerTheme.edgeColour(on ? DrawerTheme.primary : "transparent")
                             scale: on ? 1.04 : 1
@@ -609,6 +646,14 @@ Item {
                         Repeater {
                             model: root.launchers
                             Rectangle {
+                                CutPane {
+                                    visible: IslandStyle.cut
+                                    z: -1
+                                    radius: parent.radius
+                                    fillColor: parent.cutFill
+                                    strokeWidth: parent.cutStroke
+                                    strokeColor: parent.border.color
+                                }
                                 id: launcherCard
                                 required property var modelData
                                 required property int index
@@ -616,8 +661,10 @@ Item {
                                 width: Math.max(150, launcherText.implicitWidth + 30 + 34 + 24)
                                 height: 56
                                 radius: IslandStyle.round(16)
-                                color: on ? DrawerTheme.cardRaised : DrawerTheme.card
-                                border.width: DrawerTheme.edgeWidth(on ? 2 : 0)
+                                readonly property color cutFill: on ? DrawerTheme.cardRaised : DrawerTheme.card
+                                color: IslandStyle.cut ? "transparent" : cutFill
+                                readonly property real cutStroke: DrawerTheme.edgeWidth(on ? 2 : 0)
+                                border.width: IslandStyle.cut ? 0 : cutStroke
                                 CartoonGloss { active: parent.on; opacityScale: 0.7 }
                                 border.color: DrawerTheme.edgeColour(on ? DrawerTheme.primary : "transparent")
                                 IconImage {
@@ -668,6 +715,14 @@ Item {
                         Repeater {
                             model: root.system
                             Rectangle {
+                                CutPane {
+                                    visible: IslandStyle.cut
+                                    z: -1
+                                    radius: parent.radius
+                                    fillColor: parent.cutFill
+                                    strokeWidth: parent.cutStroke
+                                    strokeColor: parent.border.color
+                                }
                                 id: sysCard
                                 required property var modelData
                                 required property int index
@@ -675,8 +730,10 @@ Item {
                                 width: sysRow.implicitWidth + 32
                                 height: 56
                                 radius: IslandStyle.round(16)
-                                color: on ? DrawerTheme.cardRaised : DrawerTheme.card
-                                border.width: DrawerTheme.edgeWidth(on ? 2 : 0)
+                                readonly property color cutFill: on ? DrawerTheme.cardRaised : DrawerTheme.card
+                                color: IslandStyle.cut ? "transparent" : cutFill
+                                readonly property real cutStroke: DrawerTheme.edgeWidth(on ? 2 : 0)
+                                border.width: IslandStyle.cut ? 0 : cutStroke
                                 CartoonGloss { active: parent.on; opacityScale: 0.7 }
                                 border.color: DrawerTheme.edgeColour(on ? DrawerTheme.primary : "transparent")
                                 Row {
@@ -737,11 +794,21 @@ Item {
                     width: appGrid.cellWidth
                     height: appGrid.cellHeight
                     Rectangle {
+                        CutPane {
+                            visible: IslandStyle.cut
+                            z: -1
+                            radius: parent.radius
+                            fillColor: parent.cutFill
+                            strokeWidth: parent.cutStroke
+                            strokeColor: parent.border.color
+                        }
                         anchors.fill: parent
                         anchors.margins: 6
                         radius: IslandStyle.round(22)
-                        color: cell.on ? DrawerTheme.cardRaised : DrawerTheme.card
-                        border.width: DrawerTheme.edgeWidth(cell.on ? 2 : 0)
+                        readonly property color cutFill: cell.on ? DrawerTheme.cardRaised : DrawerTheme.card
+                        color: IslandStyle.cut ? "transparent" : cutFill
+                        readonly property real cutStroke: DrawerTheme.edgeWidth(cell.on ? 2 : 0)
+                        border.width: IslandStyle.cut ? 0 : cutStroke
                         border.color: DrawerTheme.edgeColour(cell.on ? DrawerTheme.primary : "transparent")
                         scale: cell.on ? 1.04 : 1
                         Column {

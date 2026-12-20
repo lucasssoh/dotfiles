@@ -226,13 +226,21 @@ hl.gesture({
 -- wear an ink outline and no shadow. The default look keeps its glass
 -- gradient and soft halo below.
 local cartoon_borders = false
-local theme_file = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") or "") .. "/.config")
-    .. "/hypr/shell-theme.json"
-local theme_handle = io.open(theme_file, "r")
+-- A cartoon theme whose geometry says "corners": "cut" cuts the windows'
+-- corners at 45° (rounding_power 1), like the shell's (ShellTheme.cut).
+local cut_corners = false
+local hypr_dir = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") or "") .. "/.config") .. "/hypr/"
+local theme_handle = io.open(hypr_dir .. "shell-theme.json", "r")
 if theme_handle then
     local raw = theme_handle:read("*a") or ""
     theme_handle:close()
     cartoon_borders = raw:find('"style"%s*:%s*"cartoon"') ~= nil
+    local id = raw:match('"theme"%s*:%s*"([%w_-]+)"') or "coucou"
+    local theme = cartoon_borders and io.open(hypr_dir .. "themes/" .. id .. ".json", "r")
+    if theme then
+        cut_corners = (theme:read("*a") or ""):find('"corners"%s*:%s*"cut"') ~= nil
+        theme:close()
+    end
 end
 
 -- In cartoon the outline is the only cue: a lighter grey on a dark desktop,
@@ -351,6 +359,7 @@ hl.config({
         -- corners all take bar.json's radius too: the glass border's
         -- gradient reads as a curved edge, not a square outline.
         rounding = rounding,
+        rounding_power = cut_corners and 1.0 or 2.0,
         -- Enabled, unlike this file's history: the earlier "not worth the
         -- regression risk" reasoning was specifically about the BAR --
         -- always on screen, aboveWindows, composited over fullscreen HDR

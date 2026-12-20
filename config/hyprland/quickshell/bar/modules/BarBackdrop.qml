@@ -1,4 +1,5 @@
 import QtQuick
+import "../services"
 
 // What sits behind the bar's blocks, from bar.json: the bar's own surface
 // (solid), and over it the side blocks' shapes (island, notch, pill) in
@@ -46,6 +47,8 @@ Item {
     onLeftEndChanged: repaint()
     onRightStartChanged: repaint()
     onOutlineChanged: repaint()
+    readonly property bool cut: IslandStyle.cut
+    onCutChanged: repaint()
     onExtendLeftChanged: repaint()
     onExtendRightChanged: repaint()
     onOutlineColourChanged: repaint()
@@ -81,8 +84,20 @@ Item {
             // A concave corner hanging from (x, y), opening toward +dir.
             // It reaches 1 px back over what it joins: two antialiased
             // edges meeting exactly at x let the wallpaper through.
+            const cut = IslandStyle.cut;
+            const cs = r => IslandStyle.cutSize(r);
             function fillet(x, y, r, dir) {
                 ctx.beginPath();
+                if (cut) {
+                    const c = cs(r);
+                    ctx.moveTo(x - dir, y);
+                    ctx.lineTo(x + dir * c, y);
+                    ctx.lineTo(x, y + c);
+                    ctx.lineTo(x - dir, y + c);
+                    ctx.closePath();
+                    ctx.fill();
+                    return;
+                }
                 ctx.moveTo(x - dir, y);
                 ctx.lineTo(x + dir * r, y);
                 if (dir > 0)
@@ -96,6 +111,20 @@ Item {
             // A rectangle with its own radius at each corner.
             function rect(x0, y0, x1, y1, tl, tr, br, bl) {
                 ctx.beginPath();
+                if (cut) {
+                    tl = cs(tl); tr = cs(tr); br = cs(br); bl = cs(bl);
+                    ctx.moveTo(x0 + tl, y0);
+                    ctx.lineTo(x1 - tr, y0);
+                    ctx.lineTo(x1, y0 + tr);
+                    ctx.lineTo(x1, y1 - br);
+                    ctx.lineTo(x1 - br, y1);
+                    ctx.lineTo(x0 + bl, y1);
+                    ctx.lineTo(x0, y1 - bl);
+                    ctx.lineTo(x0, y0 + tl);
+                    ctx.closePath();
+                    ctx.fill();
+                    return;
+                }
                 ctx.moveTo(x0 + tl, y0);
                 ctx.lineTo(x1 - tr, y0);
                 if (tr > 0) ctx.arc(x1 - tr, y0 + tr, tr, -Math.PI / 2, 0, false);
@@ -148,17 +177,27 @@ Item {
             const h = w / 2;
             const c = root.corner;
             ctx.lineWidth = w;
-            ctx.lineJoin = "round";
+            ctx.lineJoin = cut ? "miter" : "round";
+            // A cut's outline, inset by h like the arcs': its leg grows by k.
+            const k = h * (Math.SQRT2 - 1);
             ctx.strokeStyle = rgba(root.outlineColour);
 
             // A solid band that shows: its lower edge, concave at both ends.
             const bandShows = root.solid && root.barColour.a > 0.02;
             if (bandShows) {
                 ctx.beginPath();
+                if (cut) {
+                    const e = cs(c) - k;
+                    if (xl) ctx.moveTo(L, H - h);
+                    else { ctx.moveTo(-h, H + e); ctx.lineTo(e, H - h); }
+                    if (xr) ctx.lineTo(R, H - h);
+                    else { ctx.lineTo(W - e, H - h); ctx.lineTo(W + h, H + e); }
+                } else {
                 if (xl) ctx.moveTo(L, H - h);
                 else ctx.arc(c, H + c, c + h, Math.PI, 1.5 * Math.PI, false);
                 if (xr) ctx.lineTo(R, H - h);
                 else ctx.arc(W - c, H + c, c + h, 1.5 * Math.PI, 2 * Math.PI, false);
+                }
                 ctx.stroke();
             }
 
@@ -172,6 +211,27 @@ Item {
                 const notchSide = (end, extended) => {
                     const f = root.fillet;
                     ctx.beginPath();
+                    if (cut) {
+                        const ef = cs(f) - k;
+                        if (extended) {
+                            ctx.moveTo(end - h, H + 1);
+                        } else {
+                            if (root.solid) {
+                                const ec = cs(c) - k;
+                                ctx.moveTo(-h, H + ec);
+                                ctx.lineTo(ec, H - h);
+                            } else {
+                                ctx.moveTo(0, H - h);
+                            }
+                            const ei = cs(innerR) + k;
+                            ctx.lineTo(end - ei, H - h);
+                            ctx.lineTo(end - h, H - ei);
+                        }
+                        ctx.lineTo(end - h, ef);
+                        ctx.lineTo(end + ef, -h);
+                        ctx.stroke();
+                        return;
+                    }
                     if (extended) {
                         // Straight down into the sheet, whose line goes on.
                         ctx.moveTo(end - h, H + 1);

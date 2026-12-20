@@ -46,7 +46,7 @@ Item {
     }
 
     anchors.fill: parent
-    visible: ShellTheme.cartoon && active
+    visible: ShellTheme.cartoon && active && !IslandStyle.cut
 
     Rectangle {
         id: rim

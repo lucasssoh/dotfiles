@@ -63,11 +63,12 @@ Each theme is one file in `~/.config/hypr/themes/<id>.json`, with one schema and
 
 Every key above is required in both modes, as `#rrggbb`. While a theme is missing or invalid, `coucou` stands in. Saving a theme recolours the running shell.
 
-Four keys are optional:
+Five keys are optional:
 
 | Key | What it sets | Without it |
 |---|---|---|
 | `folder` (next to `font`) | The folders' colour in the file manager | `accents.info` of the dark mode |
+| `geometry.corners` | `cut`: every corner of the shell and the windows cut at 45° instead of rounded, as deep as the rounded one | `round` |
 | `accents.blue`, `accents.magenta`, `accents.cyan` | The terminal's blue, magenta and cyan | `info`, `warning` and `active` |
 
 | Key | Where it shows |
@@ -82,7 +83,7 @@ Four keys are optional:
 | `accents.info` | Bluetooth, display and night controls |
 | `accents.warning`, `accents.danger` | Warnings and alerts |
 | `outline`, `shadow` | Inked edges and shadows |
-| `geometry.outline-width` | Outline thickness. Corners come from [`bar.json`](../bar/island.md#its-look) |
+| `geometry.outline-width` | Outline thickness. The corners' size comes from [`bar.json`](../bar/island.md#its-look) |
 | `font` | Interface font family |
 
 `Super + Shift + W` lists Glass and every Ink theme, as `Ink · ` and its `name`. Glass keeps the theme, for when you switch back.

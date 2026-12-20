@@ -75,6 +75,8 @@ Both zone shapes are honoured in `solid` too: the side shapes are drawn over the
 
 With `none`, every corner in that table is square. Saving `bar.json` applies the window rounding and the gaps in Hyprland at once. Small shapes clamp their radius to half their height.
 
+An Ink theme with `"corners": "cut"` in its [`geometry`](../session/theme.md#theme-files) cuts every corner in that table at 45°, the windows' too. A cut is as deep as the curve it replaces, so it is about 0.6 × the radius long.
+
 ## Cartoon look
 
 With `"style": "cartoon"` in [`shell-theme.json`](../session/theme.md#the-shell-theme), `position`, `style`, zone shapes, `radius`, opacities and the window rounding still come from `bar.json`. The colours come from the theme: the band and the sides take the drawers' panel colour, the centre the accent, and the text follows them. An ink outline follows each shape where it meets the desktop: the concave corners, a notch's curves, the ends of an island or a pill. Switch back to `default` to get your own colours and glass again.

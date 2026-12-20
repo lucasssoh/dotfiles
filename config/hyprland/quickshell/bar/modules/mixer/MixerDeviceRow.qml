@@ -14,6 +14,14 @@ import "../balise"   // RevealPop
 // the same weight would read as five equal things rather than one choice
 // and its options.
 Rectangle {
+    CutPane {
+        visible: IslandStyle.cut
+        z: -1
+        radius: parent.radius
+        fillColor: parent.cutFill
+        strokeWidth: parent.cutStroke
+        strokeColor: parent.border.color
+    }
     id: dev
 
     property int revealIndex: 0
@@ -28,14 +36,16 @@ Rectangle {
     width: parent ? parent.width : 0
     height: 34
     radius: IslandStyle.round(10)
-    border.width: DrawerTheme.edgeWidth()
+    readonly property real cutStroke: DrawerTheme.edgeWidth()
+    border.width: IslandStyle.cut ? 0 : cutStroke
     border.color: DrawerTheme.edgeColour()
     // The current entry gets no fill at all, only the tick on the right.
     // It was given the lit `accentSoft` treatment first and that was
     // wrong: in a list whose whole job is "click one of these", a
     // highlighted row reads as the recommended action rather than as the
     // one already in effect.
-    color: hit.containsMouse ? DrawerTheme.cardHover : DrawerTheme.clear(DrawerTheme.cardHover)
+    readonly property color cutFill: hit.containsMouse ? DrawerTheme.cardHover : DrawerTheme.clear(DrawerTheme.cardHover)
+    color: IslandStyle.cut ? "transparent" : cutFill
     Behavior on color { ColorAnimation { duration: 120 } }
 
     MouseArea {

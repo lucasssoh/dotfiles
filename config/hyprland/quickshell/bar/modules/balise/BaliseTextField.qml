@@ -24,6 +24,14 @@ import ".."   // GlassCard/GlassChip live one level up
 // does NOT do that itself, since the flag is per-window and one field
 // turning it off on unload would cut the field next to it off mid-typing.
 Rectangle {
+    CutPane {
+        visible: IslandStyle.cut
+        z: -1
+        radius: parent.radius
+        fillColor: parent.cutFill
+        strokeWidth: parent.cutStroke
+        strokeColor: parent.border.color
+    }
     id: field
 
     property string placeholder: ""
@@ -52,8 +60,10 @@ Rectangle {
     // state cue, not decoration, so a zone nobody is touching and
     // nothing has switched on carries no edge at all. It also means
     // the layer is allocated only for the one element in play.
-    color: input.activeFocus ? DrawerTheme.cardRaised : DrawerTheme.card
-    border.width: DrawerTheme.edgeWidth(1)
+    readonly property color cutFill: input.activeFocus ? DrawerTheme.cardRaised : DrawerTheme.card
+    color: IslandStyle.cut ? "transparent" : cutFill
+    readonly property real cutStroke: DrawerTheme.edgeWidth(1)
+    border.width: IslandStyle.cut ? 0 : cutStroke
     // The focus ring is the only cue that keystrokes are landing here --
     // there is no window title bar or system focus indicator on a layer
     // surface to fall back on.

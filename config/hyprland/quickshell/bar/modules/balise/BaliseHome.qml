@@ -454,6 +454,14 @@ Item {
 
         height: trow.subtitle !== "" ? 58 : 50
         radius: IslandStyle.round(20)
+        CutPane {
+            visible: IslandStyle.cut
+            z: -1
+            radius: IslandStyle.round(20)
+            fillColor: parent.trowFill
+            strokeWidth: DrawerTheme.edgeWidth(trow.checked ? 1 : 0)
+            strokeColor: DrawerTheme.edgeColour(DrawerTheme.activeEdge)
+        }
         // Same glass edge every other block in this bar now carries --
         // see GlassCard.qml. Only the block itself goes through the lens;
         // any icon tile nested inside it is left plain, or the two
@@ -480,9 +488,10 @@ Item {
         // panel that is switched off now recedes into it, and only what
         // is on or under the pointer comes forward.
         // Inverted when on, flat and rimless -- same rule as DrawerTile.
-        color: DrawerTheme.tileFill(trow.checked, mouseArea.containsMouse, trow.pastel)
+        readonly property color trowFill: DrawerTheme.tileFill(trow.checked, mouseArea.containsMouse, trow.pastel)
+        color: IslandStyle.cut ? "transparent" : trowFill
         Behavior on color { ColorAnimation { duration: 120 } }
-        border.width: DrawerTheme.edgeWidth(trow.checked ? 1 : 0)
+        border.width: IslandStyle.cut ? 0 : DrawerTheme.edgeWidth(trow.checked ? 1 : 0)
         CartoonGloss { active: trow.checked }
         border.color: DrawerTheme.edgeColour(DrawerTheme.activeEdge)
         // The same badge the connectivity tiles above carry -- asked
@@ -568,6 +577,14 @@ Item {
 
         height: arow.subtitle !== "" ? 58 : 50
         radius: IslandStyle.round(20)
+        CutPane {
+            visible: IslandStyle.cut
+            z: -1
+            radius: IslandStyle.round(20)
+            fillColor: parent.arowFill
+            strokeWidth: DrawerTheme.edgeWidth()
+            strokeColor: DrawerTheme.edgeColour()
+        }
         // Same glass edge every other block in this bar now carries --
         // see GlassCard.qml. Only the block itself goes through the lens;
         // any icon tile nested inside it is left plain, or the two
@@ -579,8 +596,9 @@ Item {
         // Flat card, same as ToggleRow above (the two sit side by side in
         // SYSTEM). The hairline it used to need is gone: the neutral card
         // tier now stands off the black panel on its own.
-        color: mouseArea.containsMouse ? DrawerTheme.cardHover : DrawerTheme.card
-        border.width: DrawerTheme.edgeWidth()
+        readonly property color arowFill: mouseArea.containsMouse ? DrawerTheme.cardHover : DrawerTheme.card
+        color: IslandStyle.cut ? "transparent" : arowFill
+        border.width: IslandStyle.cut ? 0 : DrawerTheme.edgeWidth()
         border.color: DrawerTheme.edgeColour()
         Behavior on color { ColorAnimation { duration: 120 } }
 

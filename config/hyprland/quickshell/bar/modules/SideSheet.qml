@@ -104,6 +104,8 @@ PanelWindow {
             Canvas {
                 id: shape
                 visible: sheet.attached
+                readonly property bool cut: IslandStyle.cut
+                onCutChanged: requestPaint()
                 anchors.fill: parent
                 readonly property color fill: DrawerTheme.paneTop
                 readonly property real ink: DrawerTheme.edgeWidth(1)
@@ -138,11 +140,14 @@ PanelWindow {
                     ctx.fillRect(x0, 0, width - x0, H);
                     // The concave curve, 1 px over the rectangle so no seam
                     // shows between them.
+                    // A theme that cuts its corners: a straight joint of
+                    // the same depth.
+                    const cc = shape.cut ? IslandStyle.cutSize(a) : a;
                     ctx.beginPath();
-                    ctx.moveTo(x0 + 1, H - a);
+                    ctx.moveTo(x0 + 1, H - cc);
                     ctx.lineTo(x0 + 1, H);
-                    ctx.lineTo(x0 - a, H);
-                    ctx.arc(x0 - a, H - a, a, Math.PI / 2, 0, true);
+                    ctx.lineTo(x0 - cc, H);
+                    if (!shape.cut) ctx.arc(x0 - a, H - a, a, Math.PI / 2, 0, true);
                     ctx.closePath();
                     ctx.fill();
                     // Down from the bar (whose own line it continues), then
@@ -153,8 +158,14 @@ PanelWindow {
                         ctx.strokeStyle = rgba(inkColour);
                         ctx.beginPath();
                         ctx.moveTo(x0 + h, -1);
-                        ctx.lineTo(x0 + h, H - a);
-                        ctx.arc(x0 - a, H - a, a + h, 0, Math.PI / 2, false);
+                        if (shape.cut) {
+                            const e = cc - h * (Math.SQRT2 - 1);
+                            ctx.lineTo(x0 + h, H - e);
+                            ctx.lineTo(x0 - e, H + h);
+                        } else {
+                            ctx.lineTo(x0 + h, H - a);
+                            ctx.arc(x0 - a, H - a, a + h, 0, Math.PI / 2, false);
+                        }
                         ctx.stroke();
                     }
                 }
@@ -169,13 +180,20 @@ PanelWindow {
                 width: sheet.panelWidth
                 height: parent.height - 2 * sheet.gap
                 radius: sheet.attached ? 0 : IslandStyle.drawerRadius
-                color: sheet.attached ? "transparent" : DrawerTheme.paneTop
+                color: sheet.attached || IslandStyle.cut ? "transparent" : DrawerTheme.paneTop
 
                 // Floating: its edge, the even rim in glass, the ink
                 // outline in cartoon.
                 PaneEdge {
-                    visible: !sheet.attached
+                    visible: !sheet.attached && !IslandStyle.cut
                     radius: panel.radius
+                }
+                CutPane {
+                    visible: !sheet.attached && IslandStyle.cut
+                    radius: IslandStyle.drawerRadius
+                    fillColor: DrawerTheme.paneTop
+                    strokeWidth: DrawerTheme.edgeWidth(1)
+                    strokeColor: DrawerTheme.edgeColour(DrawerTheme.paneRim)
                 }
 
                 Item {
@@ -193,6 +211,8 @@ PanelWindow {
     // otherwise cover the bar. In place, the sheet clears it by `gap`.
     Canvas {
         id: barCorner
+        readonly property bool cut: IslandStyle.cut
+        onCutChanged: requestPaint()
         visible: !sheet.attached && IslandStyle.cornerFill.a > 0
         readonly property real r: IslandStyle.cornerRadius
         readonly property color fill: IslandStyle.cornerFill
@@ -220,6 +240,24 @@ PanelWindow {
             // arc around (r, r).
             ctx.fillStyle = rgba(fill);
             ctx.beginPath();
+            if (IslandStyle.cut) {
+                const c = IslandStyle.cutSize(r);
+                ctx.moveTo(0, 0);
+                ctx.lineTo(c, 0);
+                ctx.lineTo(0, c);
+                ctx.closePath();
+                ctx.fill();
+                if (ink > 0) {
+                    const h = ink / 2, e = c - h * (Math.SQRT2 - 1);
+                    ctx.lineWidth = ink;
+                    ctx.strokeStyle = rgba(inkColour);
+                    ctx.beginPath();
+                    ctx.moveTo(e, -h);
+                    ctx.lineTo(-h, e);
+                    ctx.stroke();
+                }
+                return;
+            }
             ctx.moveTo(0, 0);
             ctx.lineTo(r, 0);
             ctx.arc(r, r, r, -Math.PI / 2, Math.PI, true);

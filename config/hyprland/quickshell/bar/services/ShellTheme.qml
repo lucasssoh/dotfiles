@@ -97,6 +97,10 @@ Singleton {
 
     readonly property string font: root.theme && typeof root.theme.font === "string" ? root.theme.font : "Fredoka"
     readonly property var geometry: root.theme && root.theme.geometry ? root.theme.geometry : ({})
+    // The theme's `geometry.corners`: "cut" turns every rounded corner of
+    // the shell, and Hyprland's windows, into a 45° cut of the same depth.
+    // Ink only: Glass blurs behind its panes along their rounded outline.
+    readonly property bool cut: root.cartoon && root.geometry.corners === "cut"
     readonly property real outline: root.cartoon
         ? Math.max(1, Math.min(6, typeof root.geometry["outline-width"] === "number" ? root.geometry["outline-width"] : 3)) : 0
 

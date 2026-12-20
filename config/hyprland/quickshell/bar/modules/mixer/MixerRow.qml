@@ -19,6 +19,14 @@ import "../balise"   // RevealPop
 // because mute is the only state a volume row has that is worth
 // interrupting a glance for.
 Rectangle {
+    CutPane {
+        visible: IslandStyle.cut
+        z: -1
+        radius: parent.radius
+        fillColor: parent.cutFill
+        strokeWidth: parent.cutStroke
+        strokeColor: parent.border.color
+    }
     id: row
 
     property int revealIndex: 0
@@ -58,7 +66,8 @@ Rectangle {
     implicitHeight: row.pad * 2 + body.implicitHeight
     height: row.implicitHeight
     radius: IslandStyle.round(20)
-    border.width: DrawerTheme.edgeWidth()
+    readonly property real cutStroke: DrawerTheme.edgeWidth()
+    border.width: IslandStyle.cut ? 0 : cutStroke
     border.color: DrawerTheme.edgeColour()
     // Only lit rows and hovered rows pay for the blur -- same gate
     // DrawerTile and BaliseDeviceRow both use.
@@ -66,7 +75,8 @@ Rectangle {
     // Flat, no rim (HyperOS pass). Muted no longer tints the row: the
     // badge's glyph goes to the danger ink and the slider goes grey,
     // which is where the eye already is.
-    color: hover.containsMouse ? DrawerTheme.cardHover : DrawerTheme.card
+    readonly property color cutFill: hover.containsMouse ? DrawerTheme.cardHover : DrawerTheme.card
+    color: IslandStyle.cut ? "transparent" : cutFill
     Behavior on color { ColorAnimation { duration: 120 } }
 
     // Hover only. The card itself is not clickable: every pixel that does
@@ -210,6 +220,12 @@ Rectangle {
             // the chevron beside it already advertises that there is a page
             // to open.
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                }
                 id: eqBtn
                 visible: row.eqable && row.eqOn
                 anchors.right: chevron.visible ? chevron.left : parent.right
@@ -218,7 +234,8 @@ Rectangle {
                 width: 30
                 height: 18
                 radius: IslandStyle.round(9)
-                color: DrawerTheme.on
+                readonly property color cutFill: DrawerTheme.on
+                color: IslandStyle.cut ? "transparent" : cutFill
 
                 Text {
                     anchors.centerIn: parent

@@ -172,11 +172,21 @@ Item {
 
             // ---- the field ------------------------------------------------
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                    strokeWidth: parent.cutStroke
+                    strokeColor: parent.border.color
+                }
                 width: parent.width
                 height: 50
                 radius: IslandStyle.tileRadius
-                color: ShellTheme.cartoon ? ShellTheme.highlight : DrawerTheme.card
-                border.width: DrawerTheme.edgeWidth()
+                readonly property color cutFill: ShellTheme.cartoon ? ShellTheme.highlight : DrawerTheme.card
+                color: IslandStyle.cut ? "transparent" : cutFill
+                readonly property real cutStroke: DrawerTheme.edgeWidth()
+                border.width: IslandStyle.cut ? 0 : cutStroke
                 border.color: DrawerTheme.edgeColour()
                 Text {
                     id: glass
@@ -292,13 +302,23 @@ Item {
                 }
 
                 Rectangle {
+                    CutPane {
+                        visible: IslandStyle.cut
+                        z: -1
+                        radius: parent.radius
+                        fillColor: parent.cutFill
+                        strokeWidth: parent.cutStroke
+                        strokeColor: parent.border.color
+                    }
                     visible: !entry.modelData.header
                     anchors.fill: parent
                     anchors.topMargin: 2
                     anchors.bottomMargin: 2
                     radius: IslandStyle.round(14)
-                    color: entry.on ? DrawerTheme.cardHover : (hit.containsMouse ? DrawerTheme.ink(0.03) : "transparent")
-                    border.width: DrawerTheme.edgeWidth(entry.on ? 1 : 0)
+                    readonly property color cutFill: entry.on ? DrawerTheme.cardHover : (hit.containsMouse ? DrawerTheme.ink(0.03) : "transparent")
+                    color: IslandStyle.cut ? "transparent" : cutFill
+                    readonly property real cutStroke: DrawerTheme.edgeWidth(entry.on ? 1 : 0)
+                    border.width: IslandStyle.cut ? 0 : cutStroke
                     border.color: DrawerTheme.edgeColour(DrawerTheme.muted)
                     ProgrammeText {
                         id: kind
@@ -392,6 +412,14 @@ Item {
 
         // ---- the preview ---------------------------------------------------
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+                strokeWidth: parent.cutStroke
+                strokeColor: parent.border.color
+            }
             id: preview
             visible: root.selected !== null
             anchors.right: parent.right
@@ -400,8 +428,10 @@ Item {
             anchors.bottom: list.bottom
             width: 300
             radius: IslandStyle.round(22)
-            color: ShellTheme.cartoon ? ShellTheme.info : "transparent"
-            border.width: DrawerTheme.edgeWidth(1)
+            readonly property color cutFill: ShellTheme.cartoon ? ShellTheme.info : "transparent"
+            color: IslandStyle.cut ? "transparent" : cutFill
+            readonly property real cutStroke: DrawerTheme.edgeWidth(1)
+            border.width: IslandStyle.cut ? 0 : cutStroke
             border.color: DrawerTheme.edgeColour(DrawerTheme.ink(0.12))
             readonly property var r: root.selected ? root.selected.row : null
             readonly property int hitSection: root.selected ? root.selected.section : -1

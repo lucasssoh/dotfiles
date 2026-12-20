@@ -1,6 +1,7 @@
 import QtQuick
 import "../../theme"
 import "../../services"
+import ".."   // CutPane
 
 // The bar's switch. Same 40x22 track and 18px thumb BaliseSectionList's
 // master toggle and NotificationCenter's DND button both draw, lifted into
@@ -31,11 +32,21 @@ Item {
         Behavior on color { ColorAnimation { duration: 120 } }
 
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+                strokeWidth: parent.cutStroke
+                strokeColor: parent.border.color
+            }
             width: 18
             height: 18
             radius: IslandStyle.round(9)
-            color: DrawerTheme.onInk
-            border.width: DrawerTheme.edgeWidth()
+            readonly property color cutFill: DrawerTheme.onInk
+            color: IslandStyle.cut ? "transparent" : cutFill
+            readonly property real cutStroke: DrawerTheme.edgeWidth()
+            border.width: IslandStyle.cut ? 0 : cutStroke
             border.color: DrawerTheme.edgeColour()
             anchors.verticalCenter: parent.verticalCenter
             x: sw.checked ? parent.width - width - 2 : 2

@@ -1,6 +1,7 @@
 import QtQuick
 import "../../theme"
 import "../../services"
+import ".."   // CutPane
 
 // Plus: everything that can be set, without editing a file. A menu, then
 // one page per subject; each page goes back to the menu.
@@ -38,13 +39,20 @@ Column {
         scale: entryHit.pressed ? 0.98 : 1
         Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
         Rectangle {
+            CutPane {
+                visible: IslandStyle.cut
+                z: -1
+                radius: parent.radius
+                fillColor: parent.cutFill
+            }
             id: entryIcon
             x: 12
             anchors.verticalCenter: parent.verticalCenter
             width: 34
             height: 34
             radius: IslandStyle.round(10)
-            color: DrawerTheme.cardRaised
+            readonly property color cutFill: DrawerTheme.cardRaised
+            color: IslandStyle.cut ? "transparent" : cutFill
             Text {
                 anchors.centerIn: parent
                 text: entry.icon

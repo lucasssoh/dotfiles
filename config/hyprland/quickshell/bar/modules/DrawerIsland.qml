@@ -1478,9 +1478,21 @@ Item {
         topRightRadius: root.rowPaneTRRadius
         bottomLeftRadius: root.rowPaneBLRadius
         bottomRightRadius: root.rowPaneBRRadius
-        color: root.rowIslandColor
+        color: IslandStyle.cut ? "transparent" : root.rowIslandColor
 
+        CutPane {
+            visible: IslandStyle.cut
+            topLeftRadius: root.rowPaneTLRadius
+            topRightRadius: root.rowPaneTRRadius
+            bottomLeftRadius: root.rowPaneBLRadius
+            bottomRightRadius: root.rowPaneBRRadius
+            fillColor: root.rowIslandColor
+            strokeWidth: DrawerTheme.edgeWidth(1)
+            strokeColor: root.rowIslandRim
+            openEdge: root.rowIslandOpenEdge
+        }
         PaneEdge {
+            visible: !IslandStyle.cut
             topLeftRadius: root.rowPaneTLRadius
             topRightRadius: root.rowPaneTRRadius
             bottomLeftRadius: root.rowPaneBLRadius
@@ -1592,7 +1604,10 @@ Item {
             },
             Translate { y: root.paneShift }
         ]
-        gradient: Gradient {
+        color: "transparent"
+        gradient: IslandStyle.cut ? null : drawerGradient
+        Gradient {
+            id: drawerGradient
             GradientStop { position: 0.0; color: root.bottomEdge ? root.drawerFillBottom : root.drawerFillTop }
             GradientStop { position: 1.0; color: root.bottomEdge ? root.drawerFillTop : root.drawerFillBottom }
         }
@@ -1614,8 +1629,15 @@ Item {
         // The fill is a gradient, so the Rectangle's own colour is the
         // default white: name the real one. Quieter than on a control.
         CartoonGloss { base: root.drawerFillTop; opacityScale: 0.5 }
+        CutPane {
+            visible: IslandStyle.cut
+            radius: drawerFill.radius
+            fillColor: root.drawerFillTop
+            strokeWidth: DrawerTheme.edgeWidth(1)
+            strokeColor: DrawerTheme.edgeColour(root.paneRim)
+        }
         PaneEdge {
-            visible: root.paneEdge
+            visible: root.paneEdge && !IslandStyle.cut
             radius: drawerFill.radius
             rimColor: root.paneRim
             highlightColor: root.paneHighlight

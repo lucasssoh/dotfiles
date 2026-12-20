@@ -19,6 +19,12 @@ import "../services"
 // Height is summed by hand, not read off a Column: a Column settles a
 // frame late, and the list had by then placed the next card over this one.
 Rectangle {
+    CutPane {
+        visible: IslandStyle.cut
+        z: -1
+        radius: parent.radius
+        fillColor: parent.cutFill
+    }
     id: card
 
     required property var notification
@@ -98,7 +104,8 @@ Rectangle {
     // A card on its own over the desktop, like a window.
     radius: IslandStyle.radius
     height: card.pad + card.contentHeight + (card.hasActions ? 12 + actionRow.height : card.pad)
-    color: DrawerTheme.paneTop
+    readonly property color cutFill: DrawerTheme.paneTop
+    color: IslandStyle.cut ? "transparent" : cutFill
 
     HoverHandler { id: hover }
 
@@ -151,6 +158,14 @@ Rectangle {
     }
 
     Rectangle {
+        CutPane {
+            visible: IslandStyle.cut
+            z: -1
+            radius: parent.radius
+            fillColor: parent.cutFill
+            strokeWidth: parent.cutStroke
+            strokeColor: parent.border.color
+        }
         id: tileRect
         x: card.pad
         y: card.pad
@@ -158,8 +173,10 @@ Rectangle {
         height: card.tile
         // Concentric with the card around it.
         radius: IslandStyle.square ? 0 : Math.max(6, IslandStyle.radius - card.pad)
-        color: ShellTheme.cartoon ? ShellTheme.info : DrawerTheme.cardRaised
-        border.width: DrawerTheme.edgeWidth()
+        readonly property color cutFill: ShellTheme.cartoon ? ShellTheme.info : DrawerTheme.cardRaised
+        color: IslandStyle.cut ? "transparent" : cutFill
+        readonly property real cutStroke: DrawerTheme.edgeWidth()
+        border.width: IslandStyle.cut ? 0 : cutStroke
         border.color: DrawerTheme.edgeColour()
         clip: true
 
@@ -275,12 +292,22 @@ Rectangle {
                 }
             }
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                    strokeWidth: parent.cutStroke
+                    strokeColor: parent.border.color
+                }
                 y: 10
                 width: parent.width
                 height: card.thumbHeight
                 radius: IslandStyle.round(14)
-                color: "transparent"
-                border.width: DrawerTheme.edgeWidth(1)
+                readonly property color cutFill: "transparent"
+                color: IslandStyle.cut ? "transparent" : cutFill
+                readonly property real cutStroke: DrawerTheme.edgeWidth(1)
+                border.width: IslandStyle.cut ? 0 : cutStroke
                 border.color: DrawerTheme.paneRim
             }
         }
@@ -401,11 +428,20 @@ Rectangle {
                     // corners (a fill reaching them poked past the curve);
                     // in glass the outer two round off with the card.
                     Rectangle {
+                        CutPane {
+                            visible: IslandStyle.cut
+                            z: -1
+                            radius: parent.radius
+                            bottomLeftRadius: parent.bottomLeftRadius
+                            bottomRightRadius: parent.bottomRightRadius
+                            fillColor: parent.cutFill
+                        }
                         anchors.fill: parent
                         anchors.margins: ShellTheme.cartoon ? 4 : 0
-                        color: actionArea.pressed || card.chosenAction === actionCell.index
+                        readonly property color cutFill: actionArea.pressed || card.chosenAction === actionCell.index
                             ? DrawerTheme.ink(0.12)
                             : (actionArea.containsMouse ? DrawerTheme.ink(0.06) : DrawerTheme.ink(0))
+                        color: IslandStyle.cut ? "transparent" : cutFill
                         radius: ShellTheme.cartoon ? IslandStyle.round(12) : 0
                         bottomLeftRadius: ShellTheme.cartoon ? IslandStyle.round(12) : (actionCell.index === 0 ? card.radius : 0)
                         bottomRightRadius: ShellTheme.cartoon ? IslandStyle.round(12) : (actionCell.index === actionRepeater.count - 1 ? card.radius : 0)

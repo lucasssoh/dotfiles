@@ -120,6 +120,13 @@ Singleton {
     // A component's own corner, designed at `wide`, scaled to the radius
     // chosen and squared by `none`: what every fixed radius goes through.
     function round(r: real): real { return root.square ? 0 : r * root.radius / root.radii.wide; }
+    // The theme's `geometry.corners: "cut"` (ShellTheme.cut): every corner
+    // cut at 45° instead of rounded, drawn by CutPane. A cut keeps the
+    // corner's depth, like Hyprland's rounding_power 1: its leg is
+    // r * (2 - sqrt 2), about 0.59 r, so the shell's cuts match the
+    // windows'.
+    readonly property bool cut: ShellTheme.cut
+    function cutSize(r: real): real { return r * (2 - Math.SQRT2); }
     property int edgeGap: 7
     // bar.json's `sheets`: "floating" (default), the side sheets set apart
     // like windows, or "attached", carrying the bar's side down the edge

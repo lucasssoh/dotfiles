@@ -784,7 +784,8 @@ ShellRoot {
         readonly property string inactive: "rgba(000000FF)"
         command: ["hyprctl", "eval",
             'hl.config({ general = { col = { active_border = { colors = { "' + active + '", "' + active + '", "' + active
-            + '" }, angle = 270 }, inactive_border = "' + inactive + '" } }, decoration = { shadow = { enabled = false } } })']
+            + '" }, angle = 270 }, inactive_border = "' + inactive + '" } }, decoration = { shadow = { enabled = false }, rounding_power = '
+            + (ShellTheme.cut ? "1.0" : "2.0") + ' } })']
     }
     Process {
         id: windowThemeReset
@@ -804,6 +805,11 @@ ShellRoot {
     Connections {
         target: AppearanceState
         function onDarkChanged() { Qt.callLater(shell.applyWindowTheme) }
+    }
+    // A theme that cuts its corners cuts the windows' too.
+    Connections {
+        target: ShellTheme
+        function onCutChanged() { Qt.callLater(shell.applyWindowTheme) }
     }
     // Another theme brings another accent; at start, hyprland.lua's
     // placeholder pair gives way to it.

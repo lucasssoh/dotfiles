@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). Major releases also get a code name, minor ones their date; patch releases have neither. On the stable channel, `cc-pkg-mng upgrade` moves you from one release to the next.
 
+## Unreleased
+
+### Added
+
+- **Themes:** an Ink theme can cut its corners at 45° instead of rounding them, with `"corners": "cut"` in its `geometry`: the bar, the drawers, their tiles, the notifications and the windows follow.
+
 ## 3.4.0 (December 20 2026)
 
 ### Fixed

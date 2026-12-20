@@ -290,6 +290,14 @@ Item {
                 font.pixelSize: 13
             }
             Rectangle {
+                CutPane {
+                    visible: IslandStyle.cut
+                    z: -1
+                    radius: parent.radius
+                    fillColor: parent.cutFill
+                    strokeWidth: parent.cutStroke
+                    strokeColor: parent.border.color
+                }
                 id: dndSwitch
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
@@ -297,12 +305,22 @@ Item {
                 width: 34
                 height: 20
                 radius: IslandStyle.round(10)
-                color: NotificationState.dnd ? DrawerTheme.accent : DrawerTheme.cardRaised
-                border.width: DrawerTheme.edgeWidth(NotificationState.dnd ? 0 : 1)
+                readonly property color cutFill: NotificationState.dnd ? DrawerTheme.accent : DrawerTheme.cardRaised
+                color: IslandStyle.cut ? "transparent" : cutFill
+                readonly property real cutStroke: DrawerTheme.edgeWidth(NotificationState.dnd ? 0 : 1)
+                border.width: IslandStyle.cut ? 0 : cutStroke
                 border.color: DrawerTheme.edgeColour(DrawerTheme.ink(DrawerTheme.dark ? 0.10 : 0.12))
                 Behavior on color { ColorAnimation { duration: 140 } }
 
                 Rectangle {
+                    CutPane {
+                        visible: IslandStyle.cut
+                        z: -1
+                        radius: parent.radius
+                        fillColor: parent.cutFill
+                        strokeWidth: parent.cutStroke
+                        strokeColor: parent.border.color
+                    }
                     x: NotificationState.dnd
                        ? parent.width - width - (ShellTheme.cartoon ? ShellTheme.outline + 1 : 3)
                        : (ShellTheme.cartoon ? ShellTheme.outline + 1 : 3)
@@ -310,8 +328,10 @@ Item {
                     width: 14
                     height: 14
                     radius: IslandStyle.round(7)
-                    color: ShellTheme.cartoon ? "#ffffff" : (NotificationState.dnd ? DrawerTheme.onInk : DrawerTheme.secondary)
-                    border.width: DrawerTheme.edgeWidth(0, 2)
+                    readonly property color cutFill: ShellTheme.cartoon ? "#ffffff" : (NotificationState.dnd ? DrawerTheme.onInk : DrawerTheme.secondary)
+                    color: IslandStyle.cut ? "transparent" : cutFill
+                    readonly property real cutStroke: DrawerTheme.edgeWidth(0, 2)
+                    border.width: IslandStyle.cut ? 0 : cutStroke
                     border.color: DrawerTheme.edgeColour()
                     Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                     Behavior on color { ColorAnimation { duration: 140 } }
@@ -861,6 +881,14 @@ Item {
                 HoverHandler { id: headerHover }
 
                 Rectangle {
+                    CutPane {
+                        visible: IslandStyle.cut
+                        z: -1
+                        radius: parent.radius
+                        fillColor: parent.cutFill
+                        strokeWidth: parent.cutStroke
+                        strokeColor: parent.border.color
+                    }
                     id: appIcon
                     anchors.left: parent.left
                     anchors.leftMargin: 2
@@ -869,8 +897,10 @@ Item {
                     width: 22
                     height: 22
                     radius: IslandStyle.round(ShellTheme.cartoon ? 10 : 7)
-                    color: ShellTheme.cartoon ? ShellTheme.info : DrawerTheme.cardRaised
-                    border.width: DrawerTheme.edgeWidth()
+                    readonly property color cutFill: ShellTheme.cartoon ? ShellTheme.info : DrawerTheme.cardRaised
+                    color: IslandStyle.cut ? "transparent" : cutFill
+                    readonly property real cutStroke: DrawerTheme.edgeWidth()
+                    border.width: IslandStyle.cut ? 0 : cutStroke
                     border.color: DrawerTheme.edgeColour()
                     Image {
                         id: appImage

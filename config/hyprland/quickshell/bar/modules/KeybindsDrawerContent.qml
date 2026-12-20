@@ -194,6 +194,14 @@ Item {
                 RevealPop { item: slot; index: slot.modelData.row * 2 }
 
                 Rectangle {
+                    CutPane {
+                        visible: IslandStyle.cut
+                        z: -1
+                        radius: parent.radius
+                        fillColor: parent.cutFill
+                        strokeWidth: parent.cutStroke
+                        strokeColor: parent.border.color
+                    }
                     id: cap
                     anchors.fill: parent
                     readonly property string keyId: slot.modelData.id
@@ -219,11 +227,13 @@ Item {
                     // in cartoon in the accent of the bar's centre zone
                     // (left clear, it read as a key already pressed), and
                     // held, the same accent a shade darker.
-                    color: cap.held ? (ShellTheme.cartoon ? Qt.darker(ShellTheme.accent, 1.3) : DrawerTheme.on)
+                    readonly property color cutFill: cap.held ? (ShellTheme.cartoon ? Qt.darker(ShellTheme.accent, 1.3) : DrawerTheme.on)
                         : cap.isShift ? (ShellTheme.cartoon ? ShellTheme.accent : DrawerTheme.card)
                         : cap.lit ? DrawerTheme.card : DrawerTheme.clear(DrawerTheme.card)
-                    border.width: ShellTheme.cartoon
+                    color: IslandStyle.cut ? "transparent" : cutFill
+                    readonly property real cutStroke: ShellTheme.cartoon
                         ? ShellTheme.outline : (cap.lit || cap.isShift ? 0 : 1)
+                    border.width: IslandStyle.cut ? 0 : cutStroke
                     border.color: DrawerTheme.edgeColour(DrawerTheme.ink(0.12))
                     opacity: cap.elsewhere ? 0.5 : 1
                     CartoonGloss { active: (cap.lit || cap.isShift) && !cap.held }
