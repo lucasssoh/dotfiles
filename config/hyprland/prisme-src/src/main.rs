@@ -691,15 +691,10 @@ fn build_ui(app: &Application) {
         all_themes.insert(0, coucou);
     }
     // A theme's band holds the wallpapers named after it (themes::filing);
-    // a theme with none has no band.
+    // a theme with none still has its band, holding every wallpaper, so
+    // each theme can be picked here without wallpapers of its own.
     let source_dir = wallpapers::originals_dir();
     let walls = wallpapers::scan(&source_dir);
-    let filed: Vec<Option<usize>> = walls.iter().map(|w| themes::filing(&w.name, &all_themes).1).collect();
-    let mut k = 0;
-    all_themes.retain(|_| {
-        k += 1;
-        filed.contains(&Some(k - 1))
-    });
     let filed: Vec<(bool, Option<usize>)> = walls.iter().map(|w| themes::filing(&w.name, &all_themes)).collect();
     let (ink, current_theme) = themes::selection();
     let initial_band = if ink {
@@ -768,8 +763,11 @@ fn build_ui(app: &Application) {
             Band { theme, focus: order.first().copied().unwrap_or(0), order }
         })
         .collect();
-    if bands[0].order.is_empty() {
-        bands[0].order = (0..walls.len()).collect();
+    for band in &mut bands {
+        if band.order.is_empty() {
+            band.order = (0..walls.len()).collect();
+            band.focus = band.order.first().copied().unwrap_or(0);
+        }
     }
 
     overlay.add_overlay(&roll);

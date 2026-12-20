@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). Major releases also get a code name, minor ones their date; patch releases have neither. On the stable channel, `cc-pkg-mng upgrade` moves you from one release to the next.
 
+## Unreleased
+
+### Changed
+
+- **Prisme:** every Ink theme has its band, even with no wallpaper named after it: the band then holds all of them.
+
 ## 3.5.0 (December 21 2026)
 
 ### Added

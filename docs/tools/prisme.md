@@ -25,7 +25,7 @@ To change them, edit `~/.config/prisme/keymap.conf`: one line per action, severa
 
 ## Bands
 
-An Ink theme's band holds the wallpapers [named after it](../session/wallpapers.md#a-wallpaper-for-a-theme), Glass all the others and those named for any look. Each band stays on the wallpaper you left it on.
+An Ink theme's band holds the wallpapers [named after it](../session/wallpapers.md#a-wallpaper-for-a-theme), Glass all the others and those named for any look. A theme with no wallpaper named after it gets every wallpaper in its band. Each band stays on the wallpaper you left it on.
 
 ## Light and dark pairs
 
