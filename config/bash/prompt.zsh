@@ -174,7 +174,9 @@ _prompt_detect_env() {
   elif [[ -n "${GEM_HOME:-}" && "$GEM_HOME" == *rvm* ]]; then
     label="rb ${GEM_HOME:t}·rvm"
     color="$_prompt_blue"
-  elif [[ -n "${JAVA_HOME:-}" && -n "${SDKMAN_CANDIDATES_DIR:-}" && "$JAVA_HOME" == "${SDKMAN_CANDIDATES_DIR}/java/"* ]]; then
+  # sdkman-init exporte toujours JAVA_HOME=…/java/current (la version par
+  # défaut) : seule une version choisie (sdk use, .sdkmanrc) compte.
+  elif [[ -n "${JAVA_HOME:-}" && -n "${SDKMAN_CANDIDATES_DIR:-}" && "$JAVA_HOME" == "${SDKMAN_CANDIDATES_DIR}/java/"* && "${JAVA_HOME:t}" != "current" ]]; then
     label="java ${JAVA_HOME:t}·sdk"
     color="$_prompt_blue"
   elif [[ -n "${MISE_ENV:-}" ]]; then
