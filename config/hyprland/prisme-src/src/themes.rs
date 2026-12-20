@@ -26,6 +26,8 @@ pub struct Colors {
 pub struct Theme {
     pub id: String,
     pub name: String,
+    /// `geometry.corners` is "cut": corners cut at 45°, in Ink.
+    pub cut: bool,
     pub dark: Colors,
     pub light: Colors,
 }
@@ -93,6 +95,7 @@ fn parse(id: &str, text: &str) -> Option<Theme> {
     Some(Theme {
         id: id.to_string(),
         name: v.get("name").and_then(Value::as_str).unwrap_or(id).to_string(),
+        cut: v.pointer("/geometry/corners").and_then(Value::as_str) == Some("cut"),
         dark: colors(modes.get("dark")?)?,
         light: colors(modes.get("light")?)?,
     })
@@ -232,7 +235,7 @@ mod tests {
 
     fn theme(id: &str) -> Theme {
         let c = Colors::default();
-        Theme { id: id.into(), name: id.into(), dark: c.clone(), light: c }
+        Theme { id: id.into(), name: id.into(), cut: false, dark: c.clone(), light: c }
     }
 
     #[test]

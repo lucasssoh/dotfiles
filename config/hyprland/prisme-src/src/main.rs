@@ -474,7 +474,7 @@ impl Ui {
         let theme = self.band_theme();
         if theme.is_some() { self.frame.add_css_class("ink") } else { self.frame.remove_css_class("ink") }
         let colors = theme.map(|t| t.colors(dark).clone()).unwrap_or_default();
-        illus::set_look(&self.illus, &self.look, illus::Look { ink: theme.is_some(), dark, colors });
+        illus::set_look(&self.illus, &self.look, illus::Look { ink: theme.is_some(), cut: theme.is_some_and(|t| t.cut), dark, colors });
         self.swatch_dark.set(dark);
         for t in &self.titles {
             t.swatch.queue_draw();

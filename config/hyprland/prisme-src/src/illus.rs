@@ -15,13 +15,29 @@ use std::rc::Rc;
 #[derive(Clone)]
 pub struct Look {
     pub ink: bool,
+    /// The theme cuts its corners at 45° (Ink only).
+    pub cut: bool,
     pub dark: bool,
     pub colors: Colors,
 }
 
-fn round_rect(cr: &Context, x: f64, y: f64, w: f64, h: f64, r: f64) {
+fn round_rect(cr: &Context, x: f64, y: f64, w: f64, h: f64, r: f64, cut: bool) {
     let r = r.min(w / 2.0).min(h / 2.0);
     cr.new_sub_path();
+    if cut {
+        // The shell's cut: the corner's depth kept, its leg r (2 - sqrt 2).
+        let c = r * (2.0 - std::f64::consts::SQRT_2);
+        cr.move_to(x + c, y);
+        cr.line_to(x + w - c, y);
+        cr.line_to(x + w, y + c);
+        cr.line_to(x + w, y + h - c);
+        cr.line_to(x + w - c, y + h);
+        cr.line_to(x + c, y + h);
+        cr.line_to(x, y + h - c);
+        cr.line_to(x, y + c);
+        cr.close_path();
+        return;
+    }
     cr.arc(x + w - r, y + r, r, -PI / 2.0, 0.0);
     cr.arc(x + w - r, y + h - r, r, 0.0, PI / 2.0);
     cr.arc(x + r, y + h - r, r, PI / 2.0, PI);
@@ -48,6 +64,7 @@ fn fill_ink(cr: &Context, ink: f64) {
 
 fn draw(cr: &Context, w: f64, h: f64, look: &Look) {
     let c = &look.colors;
+    let cut = look.ink && look.cut;
     let (glass_fill, glass_tile, glass_ink, glass_on, glass_on_ink) = if look.dark {
         ("#121214", "#f2f2f7", "#f2f2f7", "#f2f2f7", "#0c0c0e")
     } else {
@@ -63,15 +80,23 @@ fn draw(cr: &Context, w: f64, h: f64, look: &Look) {
     cr.move_to(ix, -2.0);
     cr.line_to(ix + iw, -2.0);
     let r = themes::round(12.0);
-    cr.arc(ix + iw - r, ih - r, r, 0.0, PI / 2.0);
-    cr.arc(ix + r, ih - r, r, PI / 2.0, PI);
+    if cut {
+        let k = r * (2.0 - std::f64::consts::SQRT_2);
+        cr.line_to(ix + iw, ih - k);
+        cr.line_to(ix + iw - k, ih);
+        cr.line_to(ix + k, ih);
+        cr.line_to(ix, ih - k);
+    } else {
+        cr.arc(ix + iw - r, ih - r, r, 0.0, PI / 2.0);
+        cr.arc(ix + r, ih - r, r, PI / 2.0, PI);
+    }
     cr.close_path();
     if look.ink { set(cr, &c.accent, 1.0) } else { set(cr, glass_fill, if look.dark { 0.72 } else { 0.78 }) }
     fill_ink(cr, if look.ink { 2.5 } else { 0.0 });
 
     // A window, its text drawn as lines.
     let (wx, wy, ww, wh) = (w * 0.06, h * 0.20, w * 0.46, h * 0.56);
-    round_rect(cr, wx, wy, ww, wh, themes::round(12.0));
+    round_rect(cr, wx, wy, ww, wh, themes::round(12.0), cut);
     if look.ink {
         set(cr, &c.card, 1.0);
         let _ = cr.fill_preserve();
@@ -88,7 +113,7 @@ fn draw(cr: &Context, w: f64, h: f64, look: &Look) {
     let (px, py) = (ww * 0.09, wh * 0.13);
     let lh = wh * 0.065;
     for (k, share) in [0.78, 0.46, 0.78, 0.62].iter().enumerate() {
-        round_rect(cr, wx + px, wy + py + k as f64 * lh * 2.0, (ww - 2.0 * px) * share, lh, lh / 2.0);
+        round_rect(cr, wx + px, wy + py + k as f64 * lh * 2.0, (ww - 2.0 * px) * share, lh, lh / 2.0, false);
         if look.ink { set(cr, &c.primary, 0.55) } else { set(cr, glass_ink, 0.55) }
         let _ = cr.fill();
     }
@@ -98,7 +123,7 @@ fn draw(cr: &Context, w: f64, h: f64, look: &Look) {
     let pad = dw * 0.07;
     let th = (dw - 2.0 * pad) * 0.24;
     let dh = pad * 3.0 + th * 2.0;
-    round_rect(cr, dx, dy, dw, dh, themes::round(14.0));
+    round_rect(cr, dx, dy, dw, dh, themes::round(14.0), cut);
     if look.ink { set(cr, &c.panel, 1.0) } else { set(cr, glass_fill, if look.dark { 0.62 } else { 0.78 }) }
     fill_ink(cr, if look.ink { 2.5 } else { 0.0 });
     let inner = dw - 2.0 * pad;
@@ -109,7 +134,7 @@ fn draw(cr: &Context, w: f64, h: f64, look: &Look) {
         (dx + pad + half + pad * 0.8, dy + pad * 2.0 + th, half, false, 2),
     ];
     for (x, y, tw, on, k) in tiles {
-        round_rect(cr, x, y, tw, th, themes::round(10.0));
+        round_rect(cr, x, y, tw, th, themes::round(10.0), cut);
         let (fill, dot) = if look.ink {
             match k {
                 0 => (c.accent.as_str(), c.on_accent.as_str()),
