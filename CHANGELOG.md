@@ -4,6 +4,10 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 
 ## Unreleased
 
+### Added
+
+- **Wallpapers:** Braise, Volt, Abysse and Arcade have their set of Ink wallpapers, light and dark, like the other themes.
+
 ### Changed
 
 - **Prisme:** every Ink theme has its band, even with no wallpaper named after it: the band then holds all of them.
