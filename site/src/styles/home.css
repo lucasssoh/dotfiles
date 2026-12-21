@@ -186,6 +186,7 @@ h1 {
 .look-pick[aria-pressed='true'] { background: var(--c-on); color: var(--c-on-ink); }
 .look-line { margin-top: 16px; font-size: 15px; color: var(--c-ink-3); }
 .look-line kbd { font: inherit; }
+.look-line a { text-decoration: underline; text-underline-offset: 3px; }
 
 :root[data-look='glass'] [data-looks]:not([data-looks~='glass']),
 :root[data-look='ink'] [data-looks]:not([data-looks~='ink']),

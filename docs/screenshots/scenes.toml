@@ -30,6 +30,8 @@ pointer = [960, 1100]
 # The look every scene is taken in, and the others a scene may ask for with
 # `looks`: style "default" is Glass, "cartoon" Ink; the theme is a file of
 # config/hyprland/hypr/themes; the wallpaper, a light/dark pair, follows.
+# Ink and Tactique are taken on wallpapers of wallpapers-private: their
+# authors are credited under the picture on the site.
 look = "glass"
 # Seconds for the shell and the apps to take a new look.
 look_wait = 4
@@ -42,12 +44,12 @@ wallpaper = "coucou-aube-plis.jxl"
 [settings.looks.ink]
 style = "cartoon"
 theme = "jellybeans-nvim"
-wallpaper = "collines-jellybeans-nvim-ink-light.jxl"
+wallpaper = "peinture-d83g9m-jellybeans-nvim-ink.jxl"
 
 [settings.looks.tactique]
 style = "cartoon"
 theme = "braise"
-wallpaper = "collines-braise-ink-light.jxl"
+wallpaper = "anime-vqwxd8-braise-ink.jxl"
 
 # The site's home page: the empty desktop in each family, Balise open.
 [[scene]]
