@@ -98,6 +98,10 @@
       "toolkit.legacyUserProfileCustomizations.stylesheets": {
         "Value": true,
         "Status": "locked"
+      },
+      "widget.transparent-windows": {
+        "Value": true,
+        "Status": "default"
       }
     }
   }

@@ -501,3 +501,19 @@
     border-radius: 0 !important;
     box-shadow: none !important;
 }
+
+/* ---- glass: the toolbars on Hyprland's blur ------------------------------
+ * With widget.transparent-windows (policies.json), the window can be
+ * see-through: the tab strip and the toolbars drop their fill and the
+ * desktop's blur shows behind them, toned by its brightness like WezTerm
+ * and Nautilus. The page keeps its own background. Firefox keeps this look
+ * in Ink too, as it keeps its colours. */
+:root, body, #main-window, #navigator-toolbox, #titlebar, #TabsToolbar, #nav-bar, #PersonalToolbar {
+    background: transparent !important;
+    background-color: transparent !important;
+}
+:root {
+    --toolbar-bgcolor: transparent !important;
+    --toolbox-bgcolor: transparent !important;
+    --lwt-accent-color: transparent !important;
+}
