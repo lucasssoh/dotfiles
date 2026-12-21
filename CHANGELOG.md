@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). Major releases also get a code name, minor ones their date; patch releases have neither. On the stable channel, `cc-pkg-mng upgrade` moves you from one release to the next.
 
+## Unreleased
+
+### Changed
+
+- **Website:** the home page shows the desktop in Glass, Ink and Tactique, picked above it, and the whole page takes the family's colours and shapes. The film is gone from it.
+- **Pellicule:** a scene can be taken in other looks, a theme and a wallpaper each, saved as NAME-LOOK.webp; every scene is taken in Glass, whatever look is on screen.
+
 ## 3.7.2 (December 21 2026)
 
 ### Fixed

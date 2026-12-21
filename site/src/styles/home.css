@@ -166,25 +166,30 @@ h1 {
 :root[data-theme='dark'] .tech .lift { filter: brightness(2.2); }
 
 .screen {
-  position: relative; margin-top: clamp(40px, 6vw, 72px);
+  position: relative; margin-top: 18px;
   border: 1px solid var(--c-line);
-  overflow: hidden; background: #000;
+  overflow: hidden; background: var(--c-tile);
 }
-.screen video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #000; }
-.player {
-  display: flex; align-items: center; gap: 4px; padding: 0 14px 0 4px;
-  border-top: 1px solid var(--c-line); background: var(--c-bg); color: var(--c-ink);
+.screen img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+
+/* The family switch, over the desktop */
+.looks {
+  display: inline-flex; gap: 4px; padding: 4px; margin-top: clamp(40px, 6vw, 72px);
+  border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-tile);
 }
-.player button {
-  flex: none; width: 44px; height: 44px; display: grid; place-items: center;
-  border: 0; background: none; color: inherit; cursor: pointer;
+.look-pick {
+  min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px;
+  font: inherit; font-size: 15px; font-weight: 500; color: var(--c-ink-2);
+  background: none; cursor: pointer;
 }
-.player button[hidden] { display: none; }
-.player .i-play, .player .paused .i-pause { display: none; }
-.player .paused .i-play { display: inline; }
-.player .i-on, .player .on .i-off { display: none; }
-.player .on .i-on { display: inline; }
-.player input { flex: 1; min-width: 0; height: 44px; margin: 0; background: none; accent-color: var(--c-ink); cursor: pointer; }
+.look-pick:hover { color: var(--c-ink); }
+.look-pick[aria-pressed='true'] { background: var(--c-on); color: var(--c-on-ink); }
+.look-line { margin-top: 16px; font-size: 15px; color: var(--c-ink-3); }
+.look-line kbd { font: inherit; }
+
+:root[data-look='glass'] [data-looks]:not([data-looks~='glass']),
+:root[data-look='ink'] [data-looks]:not([data-looks~='ink']),
+:root[data-look='tactique'] [data-looks]:not([data-looks~='tactique']) { display: none; }
 
 /* ── Install and numbers ──────────────────────────────────────────────── */
 section.wrap { padding: clamp(40px, 6vw, 88px) 0; }
@@ -280,3 +285,81 @@ footer span, footer a { min-height: 44px; display: inline-flex; align-items: cen
   html { scroll-behavior: auto; }
   .tool { transition: none; }
 }
+
+/* ── The families ─────────────────────────────────────────────────────────
+   Glass is the page above. Ink and Tactique take their theme's colours
+   (Jellybeans, Braise: config/hyprland/hypr/themes) and its shapes: Ink an
+   outline and a hard shadow, Tactique cut corners. */
+:root[data-look='ink'] {
+  --c-bg: #f5f4ee; --c-bg-0: rgb(245 244 238 / 0);
+  --c-ink: #151515; --c-ink-2: #404040; --c-ink-3: #605958;
+  --c-tile: #fffdf6; --c-glass: #fffdf6;
+  --c-on: #3a6f9e; --c-on-ink: #f5f4ee;
+  --c-line: #151515; --c-edge: #151515;
+  --font-head: 'Fredoka', var(--font-ui);
+}
+:root[data-look='ink'][data-theme='dark'] {
+  --c-bg: #151515; --c-bg-0: rgb(21 21 21 / 0);
+  --c-ink: #e8e8d3; --c-ink-2: #c7c7c7; --c-ink-3: #888888;
+  --c-tile: #1c1c1c; --c-glass: #1c1c1c;
+  --c-on: #8fbfdc; --c-on-ink: #151515;
+  --c-line: #000; --c-edge: #000;
+}
+:root[data-look='tactique'] {
+  --c-bg: #fbf3ea; --c-bg-0: rgb(251 243 234 / 0);
+  --c-ink: #2a1a12; --c-ink-2: #5a4234; --c-ink-3: #86705f;
+  --c-tile: #f1e4d6; --c-glass: #f1e4d6;
+  --c-on: #d9531e; --c-on-ink: #ffffff;
+  --c-line: #2a1a12; --c-edge: #2a1a12;
+  --font-head: 'Chakra Petch', var(--font-ui);
+}
+:root[data-look='tactique'][data-theme='dark'] {
+  --c-bg: #1a1412; --c-bg-0: rgb(26 20 18 / 0);
+  --c-ink: #f6ece4; --c-ink-2: #d4c3b8; --c-ink-3: #a08f84;
+  --c-tile: #2a201c; --c-glass: #2a201c;
+  --c-on: #ff7a45; --c-on-ink: #1a0a04;
+  --c-line: #000; --c-edge: #000;
+}
+:root:is([data-look='ink'], [data-look='tactique']) :is(h1, .title, .install-text h2, .tool-name, .guide-name, .licence h2, .number strong, .brand) {
+  font-family: var(--font-head); font-weight: 600; letter-spacing: -0.01em;
+}
+:root:is([data-look='ink'], [data-look='tactique']) .ground { display: none; }
+:root:is([data-look='ink'], [data-look='tactique']) .hero::after { content: none; }
+:root:is([data-look='ink'], [data-look='tactique']) :is(.nav, .glass) {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+
+/* Ink: everything outlined, a hard shadow under the blocks */
+:root[data-look='ink'] :is(.tile, .nav, .screen, .looks) {
+  border: 3px solid var(--c-edge); border-radius: 18px; box-shadow: 0 5px 0 var(--c-edge);
+}
+:root[data-look='ink'] :is(.nav, .looks) { border-radius: 999px; }
+:root[data-look='ink'] :is(.pill, .chip, .copy, .commands li) { border: 3px solid var(--c-edge); }
+:root[data-look='ink'] .commands li { border-radius: 12px; background: var(--c-bg); }
+:root[data-look='ink'] :is(.pill.on, .look-pick[aria-pressed='true']) { box-shadow: 0 3px 0 var(--c-edge); }
+:root[data-look='ink'] .look-pick[aria-pressed='true'] { outline: 3px solid var(--c-edge); outline-offset: -3px; }
+:root[data-look='ink'] .tool:hover { transform: translateY(-3px); box-shadow: 0 8px 0 var(--c-edge); }
+:root[data-look='ink'] .tool img { border: 3px solid var(--c-edge); border-radius: 12px; }
+
+/* Tactique: cut corners, top left and bottom right, the line run along
+   the cut by a background layer the clip leaves half of */
+:root[data-look='tactique'] :is(.tile, .nav, .screen, .looks, .commands li, .pill, .chip, .copy, .look-pick) {
+  --cut: 14px;
+  border: 2px solid var(--c-edge); border-radius: 0;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background-image:
+    linear-gradient(to bottom right, transparent calc(50% - 1px), var(--c-edge) calc(50% - 1px), var(--c-edge) calc(50% + 2px), transparent calc(50% + 2px)),
+    linear-gradient(to bottom right, transparent calc(50% - 2px), var(--c-edge) calc(50% - 2px), var(--c-edge) calc(50% + 1px), transparent calc(50% + 1px));
+  background-size: var(--cut) var(--cut), var(--cut) var(--cut);
+  background-position: top left, bottom right;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+:root[data-look='tactique'] :is(.pill, .chip, .copy, .look-pick, .commands li) { --cut: 8px; }
+:root[data-look='tactique'] .look-pick { border-color: transparent; background-image: none; }
+:root[data-look='tactique'] .look-pick[aria-pressed='true'] { border-color: var(--c-edge); }
+:root[data-look='tactique'] .commands li { background-color: var(--c-bg); }
+:root[data-look='tactique'] .tool img {
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+

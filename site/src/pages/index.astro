@@ -3,6 +3,10 @@
 import '@fontsource-variable/inter';
 import '@fontsource/jetbrains-mono/latin-300.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/fredoka/latin-600.css';
+import '@fontsource/chakra-petch/latin-600.css';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import '../styles/home.css';
 import { siFedora, siFirefoxbrowser, siGtk, siHyprland, siMpv, siNeovim, siRust, siWezterm } from 'simple-icons';
 import { BASE, REPO } from '../../site.config.mjs';
@@ -10,6 +14,26 @@ import { BASE, REPO } from '../../site.config.mjs';
 const doc = (page) => `${BASE}/docs/${page}/`;
 const shot = (name) => `${BASE}/screenshots/${name}`;
 const img = (name) => `${BASE}/img/${name}`;
+
+// The three families, as Pellicule takes them (docs/screenshots/scenes.toml,
+// [settings.looks]): NAME.webp in Glass, NAME-ink.webp, NAME-tactique.webp.
+// A look shows only once its desktop is taken; a tool without its own
+// picture in a look keeps the Glass one.
+const SHOTS = resolve(process.cwd(), '../docs/screenshots');
+const taken = (name) => existsSync(resolve(SHOTS, `${name}.webp`));
+const sfx = (look) => (look === 'glass' ? '' : `-${look}`);
+const looks = [
+  { id: 'glass', name: 'Glass', line: 'Glass, the default: clear panes on the blur.' },
+  { id: 'ink', name: 'Ink', line: 'Ink: outlines, hard shadows, flat colours. Here Jellybeans.' },
+  { id: 'tactique', name: 'Tactique', line: 'Ink with cut corners and a full band. Here Braise.' },
+].filter((l) => l.id === 'glass' || taken(`desktop${sfx(l.id)}`));
+const desktop = (look) => (taken(`desktop${sfx(look)}`) ? `desktop${sfx(look)}` : 'showcase');
+// For each picture of a tool, the looks it stands for.
+const variants = (shot) => {
+  const own = looks.filter((l) => l.id !== 'glass' && taken(`${shot}${sfx(l.id)}`)).map((l) => l.id);
+  const rest = looks.map((l) => l.id).filter((id) => !own.includes(id));
+  return [{ name: shot, looks: rest.join(' ') }, ...own.map((id) => ({ name: `${shot}-${id}`, looks: id }))];
+};
 // The background at the screen's width: its contour lines are thin, and a
 // picture scaled by an odd factor turns them into steps.
 const ground = (name) => [1600, 2560, 3840].map((w) => `${img(`${name}-${w}.webp`)} ${w}w`).join(', ');
@@ -82,6 +106,9 @@ const boot = ['Reached target Basic System', 'Started Network Manager', 'Started
         try { stored = localStorage.getItem('starlight-theme') || ''; } catch {}
         const dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         root.dataset.theme = dark ? 'dark' : 'light';
+        let look = '';
+        try { look = localStorage.getItem('coucou-look') || ''; } catch {}
+        root.dataset.look = ['glass', 'ink', 'tactique'].includes(look) ? look : 'glass';
         let seen = false;
         try { seen = sessionStorage.getItem('coucou-boot') === '1'; } catch {}
         if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('booted');
@@ -134,29 +161,26 @@ const boot = ['Reached target Basic System', 'Started Network Manager', 'Started
               </li>
             ))}
           </ul>
-          <figure class="screen">
-            <video
-              id="film"
-              autoplay
-              muted
-              loop
-              playsinline
-              preload="metadata"
-              poster={shot('showcase-dark.webp')}
-              aria-label="coucou-shell in use: the bar's drawers, the controller menu, tiling, Prisme"
-            >
-              <source src={shot('hero.webm')} type="video/webm" />
-            </video>
-            <div class="player">
-              <button id="play" type="button" aria-label="Pause">
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path><path class="i-play" d="M8 5l11 7-11 7z"></path></svg>
-              </button>
-              <button id="sound" type="button" aria-label="Sound on" hidden>
-                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"></path><path class="i-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"></path><path class="i-off" d="M16 9.5l5 5M21 9.5l-5 5"></path></svg>
-              </button>
-              <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the film" />
+          {looks.length > 1 && (
+            <div class="looks" role="group" aria-label="Look">
+              {looks.map((l) => (
+                <button class="look-pick" type="button" data-pick={l.id}>{l.name}</button>
+              ))}
             </div>
+          )}
+          <figure class="screen">
+            {looks.map((l) => (
+              <>
+                <img class="only-light" data-looks={l.id} src={shot(`${desktop(l.id)}.webp`)} alt={`coucou-shell in ${l.name}: Nautilus, a terminal and the Wi-Fi drawer`} />
+                <img class="only-dark" data-looks={l.id} src={shot(`${desktop(l.id)}-dark.webp`)} alt={`coucou-shell in ${l.name}, dark: Nautilus, a terminal and the Wi-Fi drawer`} loading="lazy" />
+              </>
+            ))}
           </figure>
+          {looks.length > 1 && (
+            <p class="look-line">
+              {looks.map((l) => <span data-looks={l.id}>{l.line} <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> changes it.</span>)}
+            </p>
+          )}
         </div>
       </section>
 
@@ -196,8 +220,12 @@ const boot = ['Reached target Basic System', 'Started Network Manager', 'Started
                 <span class="tool-name">{t.name}</span>
                 <span class="tool-line">{t.line}</span>
               </span>
-              <img class="only-light" src={shot(`${t.shot}${t.dark ? '-dark' : ''}.webp`)} alt={t.alt} loading="lazy" style={`object-position: ${t.fit}`} />
-              <img class="only-dark" src={shot(`${t.shot}-dark.webp`)} alt={t.alt} loading="lazy" style={`object-position: ${t.fit}`} />
+              {variants(t.shot).map((v) => (
+                <>
+                  <img class="only-light" data-looks={v.looks} src={shot(`${v.name}${t.dark ? '-dark' : ''}.webp`)} alt={t.alt} loading="lazy" style={`object-position: ${t.fit}`} />
+                  <img class="only-dark" data-looks={v.looks} src={shot(`${v.name}-dark.webp`)} alt={t.alt} loading="lazy" style={`object-position: ${t.fit}`} />
+                </>
+              ))}
             </a>
           ))}
         </div>
@@ -274,41 +302,20 @@ const boot = ['Reached target Basic System', 'Started Network Manager', 'Started
           });
         }
 
-        // The sound button shows only when the film has a soundtrack.
-        const film = document.getElementById('film');
-        const play = document.getElementById('play');
-        const sound = document.getElementById('sound');
-        const seek = document.getElementById('seek');
-        const hasAudio = () => film.mozHasAudio || Boolean(film.webkitAudioDecodedByteCount) || Boolean(film.audioTracks && film.audioTracks.length);
-        const reveal = () => { if (hasAudio()) sound.hidden = false; };
-        film.addEventListener('loadeddata', reveal);
-        film.addEventListener('timeupdate', reveal, { once: true });
-
-        const showPlay = () => {
-          play.classList.toggle('paused', film.paused);
-          play.setAttribute('aria-label', film.paused ? 'Play' : 'Pause');
+        // The family: the desktop, the tools' pictures and the page itself.
+        const picks = document.querySelectorAll('.look-pick');
+        const showLook = () => {
+          for (const b of picks) b.setAttribute('aria-pressed', String(b.dataset.pick === root.dataset.look));
         };
-        play.addEventListener('click', () => { film.paused ? film.play() : film.pause(); });
-        film.addEventListener('play', showPlay);
-        film.addEventListener('pause', showPlay);
-        showPlay();
-
-        const showSound = () => {
-          sound.classList.toggle('on', !film.muted);
-          sound.setAttribute('aria-label', film.muted ? 'Sound on' : 'Sound off');
-        };
-        sound.addEventListener('click', () => { film.muted = !film.muted; showSound(); });
-        showSound();
-
-        let dragging = false;
-        film.addEventListener('timeupdate', () => {
-          if (!dragging && film.duration) seek.value = String(Math.round((film.currentTime / film.duration) * 1000));
-        });
-        seek.addEventListener('input', () => {
-          dragging = true;
-          if (film.duration) film.currentTime = (Number(seek.value) / 1000) * film.duration;
-        });
-        seek.addEventListener('change', () => { dragging = false; });
+        for (const b of picks) {
+          b.addEventListener('click', () => {
+            root.dataset.look = b.dataset.pick;
+            try { localStorage.setItem('coucou-look', b.dataset.pick); } catch {}
+            showLook();
+          });
+        }
+        if (!picks.length) root.dataset.look = 'glass';
+        showLook();
       })();
     </script>
   </body>
