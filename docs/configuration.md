@@ -9,7 +9,7 @@ Local to the machine. Ignored by upgrades. A missing file means the defaults.
 | File | Sets | Guide |
 |---|---|---|
 | `~/.config/hypr/private.lua` | User window rules and keys | [Hyprland](session/hyprland.md#user-rules-and-keys) |
-| `~/.config/hypr/bar.json` | The bar's position, style, shapes and colours, and the corners and gaps of the whole shell | [Position](bar/index.md#position), [look](bar/island.md#its-look) |
+| `~/.config/hypr/bar.json` | The bar's position, the corners and gaps of the whole shell, and changes to the theme's bar | [Position](bar/index.md#position), [look](bar/island.md#its-look) |
 | `~/.config/hypr/shell-theme.json` | The shell-wide look, `default` or `cartoon`, and its theme | [Theme and fonts](session/theme.md#the-shell-theme) |
 | `~/.config/hypr/themes/*.json` | Your cartoon themes, one file each | [Theme files](session/theme.md#theme-files) |
 | `~/.config/hypr/bar-radius` | Generated from `bar.json`: Hyprland's window rounding | [Look](bar/island.md#its-look) |

@@ -25,7 +25,7 @@ repos = ["https://lucasssoh.github.io/dotfiles/coucou-shell.repo"]
 [[hooks]]
 name   = "bar-config"
 run_as = "user"
-does   = "write bar.json, the bar's position and look, from the older files if any"
+does   = "write bar.json, or move its look into override.glass, from the older files if any"
 run    = "units/core/bar/hooks/bar-config.sh"
 
 [[hooks]]

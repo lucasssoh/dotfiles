@@ -6,15 +6,27 @@ import Quickshell.Io
 // The bar's look, from ~/.config/hypr/bar.json (bar-island.json before it,
 // still read when bar.json is missing). Every key is optional.
 //
-// Three independent levels:
+// The family (Glass, Ink or Tactique, see `families`) gives the whole bar,
+// shape and paint. bar.json keeps three keys of its own and overrides the
+// rest:
 //
 //   {
 //     "position": "top",          top or bottom (read by BarPosition)
+//     "radius": "wide",           one curve for windows, bar and screen
+//     "gap": 7,                   the windows' distance to the edges
+//     "override": {               over every family...
+//       "glass": {...},           ...then over Glass alone
+//       "ink": {...}              ...or over Ink and Tactique
+//     }
+//   }
+//
+// An override, at any of its three places, takes these keys:
+//
 //     "style": "solid",           solid: one bar. floating: band + blocks
+//     "sheets": "attached",       floating or attached side sheets
 //     "fill": {...},              the BAR's own surface
 //     "text": {...},              the BAR's own text defaults
 //     "light": {...}, "dark": {...},
-//     "radius": 18,               one curve for windows, bar and screen
 //     "center": {                 the centre zone, on top of the bar
 //       "style": "flush",         flush, island, notch, dome or pill
 //       "fill": {...}, "text": {...},
@@ -25,11 +37,11 @@ import Quickshell.Io
 //       "fill": {...}, "text": {...},
 //       "light": {...}, "dark": {...}
 //     }
-//   }
 //
-// The top level never becomes a zone's fill: a zone with no `fill` is
-// transparent and shows the bar beneath it. Old flat configs, with no zone
-// object, still get their fill on both zones as before.
+// A colour is #rrggbb, #aarrggbb or a role of the theme's palette (see
+// paint). A zone with no `fill` is transparent and shows the bar beneath
+// it. Old flat configs, with no zone object, still get their fill on both
+// zones as before.
 //
 // Read live by IslandStyle: the look needs no restart, though BarPosition
 // restarts the bar on every save so the edge is re-read too.
@@ -153,6 +165,7 @@ Singleton {
     Connections {
         target: ShellTheme
         function onCartoonChanged() { Qt.callLater(root.resolve) }
+        function onCutChanged() { Qt.callLater(root.resolve) }
         function onColoursChanged() { Qt.callLater(root.resolve) }
     }
 
@@ -185,25 +198,89 @@ Singleton {
         root.resolve();
     }
 
-    function resolve() {
-        const c = root.config || {};
+    // Each family's own bar, written as bar.json would be. A theme with
+    // cut corners is Tactique, any other Ink theme is standard. A colour
+    // may be a role of the theme's palette (roles below).
+    readonly property var families: ({
+        glass: {
+            style: "floating", center: "island", sides: "none",
+            fill: { colour: "#2c2c2e", opacity: 0.2, blur: false },
+            text: { mode: "dynamic", colour: "#f2f2f7" }
+        },
+        ink: {
+            style: "floating", sheets: "floating",
+            fill: { colour: "panel", opacity: 0 },
+            center: { style: "island", fill: { colour: "accent", opacity: 1 } },
+            sides: { style: "island", fill: { colour: "panel", opacity: 1 } }
+        },
+        tactique: {
+            style: "solid", sheets: "attached",
+            fill: { colour: "panel", opacity: 1 },
+            center: { style: "notch", fill: { colour: "accent", opacity: 1 } },
+            sides: { style: "none" }
+        }
+    })
+    readonly property string family: !ShellTheme.cartoon ? "glass" : ShellTheme.cut ? "tactique" : "ink"
+    // What bar.json keeps for itself, whatever the family.
+    readonly property var personal: ["position", "gap", "radius"]
+
+    // The family's bar, then bar.json's own keys, then `override` (its
+    // glass or ink part last). A file from before `override` is read as
+    // if all but its personal keys sat in override.glass, which is what
+    // the bar-config hook turns it into.
+    function effective(raw) {
         const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
-        const isColour = v => typeof v === "string" && /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(v);
+        function merge(base, top) {
+            const out = Object.assign({}, base);
+            for (const k in top) {
+                const b = out[k], t = top[k];
+                out[k] = obj(b) === b && obj(t) === t ? merge(b, t) : t;
+            }
+            return out;
+        }
+        const look = ShellTheme.cartoon ? "ink" : "glass";
+        const own = {};
+        for (const k of root.personal)
+            if (raw[k] !== undefined) own[k] = raw[k];
+        let override = obj(raw.override);
+        if (raw.override === undefined) {
+            const old = {};
+            for (const k in raw)
+                if (root.personal.indexOf(k) < 0) old[k] = raw[k];
+            override = { glass: old };
+        }
+        const common = {};
+        for (const k in override)
+            if (k !== "glass" && k !== "ink") common[k] = override[k];
+        return [own, common, obj(override[look])].reduce(merge, root.families[root.family]);
+    }
+
+    // A palette role, or #rrggbb / #aarrggbb as written.
+    function paint(v) {
+        const roles = {
+            panel: ShellTheme.surfacePanel, card: ShellTheme.surfaceCard,
+            raised: ShellTheme.surfaceCardRaised, accent: ShellTheme.accent,
+            highlight: ShellTheme.highlight, success: ShellTheme.success,
+            info: ShellTheme.info, warning: ShellTheme.warning, danger: ShellTheme.danger,
+            text: ShellTheme.textPrimary
+        };
+        return typeof v === "string" && roles[v] !== undefined ? String(roles[v]) : v;
+    }
+
+    function resolve() {
+        const c = root.effective(root.config || {});
+        const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+        const isColour = v => typeof v === "string" && /^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(root.paint(v));
         const isNumber = v => typeof v === "number" && isFinite(v);
         const between = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
         const first = (...vs) => vs.find(v => v !== undefined);
         const modeKey = root.darkMode ? "dark" : "light";
         const topMode = obj(c[modeKey]);
-        // Cartoon keeps the hierarchy of bar.json instead of flattening it:
-        // the bar is paper, a zone that asks for its own fill takes the
-        // palette's accent, and a zone with no fill stays transparent.
-        // Position, style, zone shapes, radius, opacity and text mode all
-        // still come from bar.json; only the palette changes. Default mode uses the colours as written.
+        // Cartoon paints what `c` asks for, a palette role or a colour,
+        // opaque by default, with no blur and a fixed black or white ink:
+        // it has to read at a glance.
         const cartoon = ShellTheme.cartoon;
         const paper = ShellTheme.surfacePanel;
-        // The bar's text in cartoon is black or white, never the theme's
-        // tinted text colours: it has to read at a glance.
-        const paperInk = root.strongInk(paper);
         root.accentInk = root.strongInk(ShellTheme.accent);
         const zonePaper = ShellTheme.surfaceCard;
 
@@ -270,10 +347,8 @@ Singleton {
         const bf = Object.assign({}, obj(c.fill), obj(topMode.fill));
         const barColour = first(bf.colour, c.background);
         const barOpacity = first(bf.opacity, c.opacity);
-        // Cartoon takes the band's colour from the theme (the drawers'
-        // panel); its opacity and blur still come from bar.json.
-        const barBg = cartoon ? paper
-            : isColour(barColour) ? barColour
+        const barBg = isColour(barColour) ? root.paint(barColour)
+            : cartoon ? paper
             : root.solid ? (root.darkMode ? "#000000" : "#f5f3ee") : "#0c0c0e";
         const barA = isNumber(barOpacity) ? between(barOpacity, 0, 1)
             : root.solid ? 1 : 0.45;
@@ -285,15 +360,15 @@ Singleton {
         root.barBlur = typeof bBlur === "boolean" ? bBlur : false;
         const bt = Object.assign({}, obj(c.text), obj(topMode.text));
         root.barDynamic = !cartoon && first(bt.mode, c.mode, root.solid ? "static" : "dynamic") !== "static";
-        root.barTextColour = cartoon ? paperInk
-            : isColour(bt.colour) ? bt.colour
+        root.barTextColour = isColour(bt.colour) ? root.paint(bt.colour)
+            : cartoon ? root.strongInk(barBg)
             : typeof c.text === "string" ? c.text
             : root.solid ? (root.darkMode ? "#f2f2f7" : "#1c1c1e") : "#f2f2f7";
 
         // ---- levels 2 and 3: the zones ---------------------------------
         // A zone with no object is the legacy zone: it still inherits the
         // flat fill. A real zone is transparent until it asks for a fill.
-        function zone(cfg, defaultMode, role) {
+        function zone(cfg, defaultMode) {
             const legacyZone = Object.keys(cfg).length === 0;
             const zm = obj(cfg[modeKey]);
             const f = Object.assign({}, legacyZone ? obj(c.fill) : {},
@@ -305,19 +380,13 @@ Singleton {
             const colour = first(f.colour, legacyZone ? c.background : undefined);
             const opacity = first(f.opacity, legacyZone ? c.opacity : undefined);
             const hasFill = isColour(colour);
-            // Cartoon: the colours come from the theme, the shapes from
-            // bar.json. The centre takes the accent, the sides the drawers'
-            // panel, so a drawer reads as the bar opening up.
             const useCartoon = cartoon;
-            const bg = useCartoon
-                ? (legacyZone ? (root.solid ? zonePaper : paper)
-                   : hasFill ? (role === "sides" ? paper : ShellTheme.accent) : "transparent")
-                : hasFill ? colour
+            const bg = hasFill ? root.paint(colour)
+                : useCartoon ? (legacyZone ? (root.solid ? zonePaper : paper) : "transparent")
                 : legacyZone ? (root.solid ? (root.darkMode ? "#000000" : "#f5f3ee") : "#2c2c2e")
                              : "#000000";
-            const a = useCartoon
-                ? (legacyZone || hasFill ? 1 : 0)
-                : isNumber(opacity) ? between(opacity, 0, 1)
+            const a = isNumber(opacity) ? between(opacity, 0, 1)
+                : useCartoon ? (legacyZone || hasFill ? 1 : 0)
                 : !legacyZone ? (hasFill ? 1 : 0)
                 : root.solid ? 1 : 0.20;
             const rgb = Qt.color(bg);
@@ -326,14 +395,12 @@ Singleton {
             // mid-grey for the static fallback: black at 0 % must not ask
             // for white text on a white wallpaper.
             const chosen = first(t.colour, typeof c.text === "string" ? c.text : undefined);
-            // Cartoon: the theme's own pair for each fill, the accent's ink
-            // on the accent and the text colour on the panel. Not by
-            // luminance: a light theme's accent is dark and its on-accent
-            // light, which a threshold reads backwards.
-            const onAccent = useCartoon && hasFill && !legacyZone && role !== "sides";
-            const ink = useCartoon
-                ? (onAccent && a >= 0.05 ? root.accentInk : paperInk)
-                : isColour(chosen) ? chosen
+            // Cartoon: black or white for the fill under the text, the
+            // zone's own or else the bar's (a solid bar's band, the
+            // wallpaper's paper otherwise).
+            const under = a >= 0.05 ? bg : root.solid ? barBg : paper;
+            const ink = isColour(chosen) ? root.paint(chosen)
+                : useCartoon ? root.strongInk(under)
                 : root.solid ? ((lum * a + 0.5 * (1 - a)) < 0.5 ? "#f2f2f7" : "#1c1c1e")
                              : "#f2f2f7";
             const b = first(f.blur, legacyZone ? c.blur : undefined);
@@ -349,8 +416,8 @@ Singleton {
 
         // The sides have always been contrast-driven; only the centre of a
         // solid bar defaults to static text.
-        const centre = zone(centerCfg, root.solid ? "static" : "dynamic", "center");
-        const side = zone(sidesCfg, "dynamic", "sides");
+        const centre = zone(centerCfg, root.solid ? "static" : "dynamic");
+        const side = zone(sidesCfg, "dynamic");
 
         // Source-over of a zone's fill on the bar beneath it. In solid
         // style the bar is opaque, so a transparent zone still has a real

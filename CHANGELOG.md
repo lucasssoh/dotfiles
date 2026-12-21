@@ -2,6 +2,16 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). Major releases also get a code name, minor ones their date; patch releases have neither. On the stable channel, `cc-pkg-mng upgrade` moves you from one release to the next.
 
+## Unreleased
+
+### Added
+
+- **Bar:** `bar.json` takes an `override` object that changes the theme's bar key by key, for every family or under `glass` or `ink` for one. A colour can be a role of the theme's palette, such as `accent` or `highlight`, so it follows each theme.
+
+### Changed
+
+- **Bar:** the theme now draws the whole bar, shape and colours. Ink gets outlined islands in the middle and on both sides; themes with cut corners get a full band with a cut tab in the middle and attached side sheets. Your `bar.json` is moved into `override.glass` on upgrade: Glass looks as before, the old file is kept as `bar.json.old`.
+
 ## 3.6.0 (December 21 2026)
 
 ### Added
