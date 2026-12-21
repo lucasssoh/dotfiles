@@ -25,10 +25,9 @@ const taken = (name) => existsSync(resolve(SHOTS, `${name}.webp`));
 const sfx = (look) => (look === 'glass' ? '' : `-${look}`);
 const looks = [
   { id: 'glass', name: 'Glass', line: 'Glass, the default: clear panes on the blur.' },
-  { id: 'ink', name: 'Ink', line: 'Ink: outlines, hard shadows, flat colours. Here Jellybeans.',
-    credit: { by: 'Justin Wirtalla', url: 'https://www.instagram.com/jwirtalla/' } },
-  { id: 'tactique', name: 'Tactique', line: 'Ink with cut corners and a full band. Here Braise.',
-    credit: { by: 'Shuu Illust', url: 'https://twitter.com/shuu_Illust/status/1876965799279366201' } },
+  { id: 'ink', name: 'Ink', line: 'Ink: outlines, hard shadows, flat colours. Here Coucou.' },
+  { id: 'tactique', name: 'Tactique', line: 'Ink with cut corners and a full band. Here Arcade.',
+    credit: { by: 'Wallhaven', url: 'https://wallhaven.cc/w/ym929g' } },
 ].filter((l) => l.id === 'glass' || taken(`desktop${sfx(l.id)}`));
 const desktop = (look) => (taken(`desktop${sfx(look)}`) ? `desktop${sfx(look)}` : 'bar');
 // For each picture of a tool, the looks it stands for.
@@ -184,7 +183,7 @@ const boot = ['Reached target Basic System', 'Started Network Manager', 'Started
               {looks.map((l) => (
                 <span data-looks={l.id}>
                   {l.line} <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>W</kbd> changes it.
-                  {l.credit && <> Wallpaper by <a href={l.credit.url}>{l.credit.by}</a>.</>}
+                  {l.credit && <> Wallpaper from <a href={l.credit.url}>{l.credit.by}</a>.</>}
                 </span>
               ))}
             </p>

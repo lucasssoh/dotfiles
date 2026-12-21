@@ -289,36 +289,36 @@ footer span, footer a { min-height: 44px; display: inline-flex; align-items: cen
 
 /* ── The families ─────────────────────────────────────────────────────────
    Glass is the page above. Ink and Tactique take their theme's colours
-   (Jellybeans, Braise: config/hyprland/hypr/themes) and its shapes: Ink an
+   (Coucou, Arcade: config/hyprland/hypr/themes) and its shapes: Ink an
    outline and a hard shadow, Tactique cut corners. */
 :root[data-look='ink'] {
-  --c-bg: #f5f4ee; --c-bg-0: rgb(245 244 238 / 0);
-  --c-ink: #151515; --c-ink-2: #404040; --c-ink-3: #605958;
-  --c-tile: #fffdf6; --c-glass: #fffdf6;
-  --c-on: #3a6f9e; --c-on-ink: #f5f4ee;
-  --c-line: #151515; --c-edge: #151515;
+  --c-bg: #f5f3ee; --c-bg-0: rgb(245 243 238 / 0);
+  --c-ink: #1c1c1e; --c-ink-2: #56565b; --c-ink-3: #7a7a80;
+  --c-tile: #ebe8e1; --c-glass: #ebe8e1;
+  --c-on: #006b75; --c-on-ink: #f5f3ee;
+  --c-line: #1c1c1e; --c-edge: #1c1c1e;
   --font-head: 'Fredoka', var(--font-ui);
 }
 :root[data-look='ink'][data-theme='dark'] {
-  --c-bg: #151515; --c-bg-0: rgb(21 21 21 / 0);
-  --c-ink: #e8e8d3; --c-ink-2: #c7c7c7; --c-ink-3: #888888;
-  --c-tile: #1c1c1c; --c-glass: #1c1c1c;
-  --c-on: #8fbfdc; --c-on-ink: #151515;
+  --c-bg: #17171a; --c-bg-0: rgb(23 23 26 / 0);
+  --c-ink: #f2f2f7; --c-ink-2: #8e8e93; --c-ink-3: #6e6e73;
+  --c-tile: #232326; --c-glass: #232326;
+  --c-on: #4fefff; --c-on-ink: #0e0e0e;
   --c-line: #000; --c-edge: #000;
 }
 :root[data-look='tactique'] {
-  --c-bg: #fbf3ea; --c-bg-0: rgb(251 243 234 / 0);
-  --c-ink: #2a1a12; --c-ink-2: #5a4234; --c-ink-3: #86705f;
-  --c-tile: #f1e4d6; --c-glass: #f1e4d6;
-  --c-on: #d9531e; --c-on-ink: #ffffff;
-  --c-line: #2a1a12; --c-edge: #2a1a12;
+  --c-bg: #f6eedb; --c-bg-0: rgb(246 238 219 / 0);
+  --c-ink: #1d1b22; --c-ink-2: #45404d; --c-ink-3: #6f6875;
+  --c-tile: #ece0c6; --c-glass: #ece0c6;
+  --c-on: #d2412b; --c-on-ink: #ffffff;
+  --c-line: #1d1b22; --c-edge: #1d1b22;
   --font-head: 'Chakra Petch', var(--font-ui);
 }
 :root[data-look='tactique'][data-theme='dark'] {
-  --c-bg: #1a1412; --c-bg-0: rgb(26 20 18 / 0);
-  --c-ink: #f6ece4; --c-ink-2: #d4c3b8; --c-ink-3: #a08f84;
-  --c-tile: #2a201c; --c-glass: #2a201c;
-  --c-on: #ff7a45; --c-on-ink: #1a0a04;
+  --c-bg: #1d1b22; --c-bg-0: rgb(29 27 34 / 0);
+  --c-ink: #f5ecd9; --c-ink-2: #d6ccb6; --c-ink-3: #a39983;
+  --c-tile: #2a2731; --c-glass: #2a2731;
+  --c-on: #f2b632; --c-on-ink: #1d1b22;
   --c-line: #000; --c-edge: #000;
 }
 :root:is([data-look='ink'], [data-look='tactique']) :is(h1, .title, .install-text h2, .tool-name, .guide-name, .licence h2, .number strong, .brand) {
