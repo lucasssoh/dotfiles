@@ -309,11 +309,36 @@ const boot = ['Reached target Basic System', 'Started Network Manager', 'Started
         const showLook = () => {
           for (const b of picks) b.setAttribute('aria-pressed', String(b.dataset.pick === root.dataset.look));
         };
+        // The new family opens as a circle from the pill. Its pictures are
+        // waited for (a short while at most), so the circle never uncovers
+        // an empty frame.
+        const ready = (look) => {
+          const imgs = [...document.querySelectorAll(`img[data-looks~='${look}']`)]
+            .filter((i) => i.offsetParent && i.getBoundingClientRect().top < innerHeight);
+          const loaded = Promise.all(imgs.map((i) => i.decode().catch(() => {})));
+          return Promise.race([loaded, new Promise((r) => setTimeout(r, 400))]);
+        };
+        const still = matchMedia('(prefers-reduced-motion: reduce)');
         for (const b of picks) {
           b.addEventListener('click', () => {
-            root.dataset.look = b.dataset.pick;
-            try { localStorage.setItem('coucou-look', b.dataset.pick); } catch {}
-            showLook();
+            const look = b.dataset.pick;
+            if (look === root.dataset.look) return;
+            const apply = () => {
+              root.dataset.look = look;
+              try { localStorage.setItem('coucou-look', look); } catch {}
+              showLook();
+              return ready(look);
+            };
+            if (!document.startViewTransition || still.matches) { apply(); return; }
+            const r = b.getBoundingClientRect();
+            const x = r.left + r.width / 2, y = r.top + r.height / 2;
+            const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+            document.startViewTransition(apply).ready.then(() => {
+              root.animate(
+                { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+                { duration: 550, easing: 'cubic-bezier(0.3, 0, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+              );
+            });
           });
         }
         if (!picks.length) root.dataset.look = 'glass';

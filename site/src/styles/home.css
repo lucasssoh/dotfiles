@@ -160,7 +160,10 @@ h1 {
 }
 .screen img { width: 100%; height: auto; }
 
-/* The family switch, over the desktop */
+/* The family switch, over the desktop. The new family opens as a circle
+   (the script animates it): no fade of its own under it. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .looks {
   display: inline-flex; gap: 4px; padding: 4px; margin-top: clamp(40px, 6vw, 72px);
   border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-tile);
