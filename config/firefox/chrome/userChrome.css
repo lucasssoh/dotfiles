@@ -517,3 +517,47 @@
     --toolbox-bgcolor: transparent !important;
     --lwt-accent-color: transparent !important;
 }
+
+/* ---- glass: a veil under whatever carries text or an icon ----------------
+ * Bare glass alone fades into a bright wallpaper. The address bar, the
+ * tabs, the bookmarks and the toolbar buttons each sit on a small veiled
+ * island, the selected tab and the focused field a step stronger. */
+:root:not([lwtheme]) {
+    --coucou-veil: rgba(14, 14, 16, 0.42);
+    --coucou-veil-strong: rgba(14, 14, 16, 0.66);
+    --toolbar-field-background-color: var(--coucou-veil) !important;
+    --toolbar-field-background-color-focus: var(--coucou-card-raised) !important;
+    --urlbar-background-color: var(--coucou-veil) !important;
+    --urlbar-box-background-color: transparent !important;
+    --tab-background-color-selected: var(--coucou-veil-strong) !important;
+    --tab-background-color-hover: var(--coucou-veil-strong) !important;
+    --toolbarbutton-background-color-hover: var(--coucou-veil-strong) !important;
+}
+@media (prefers-color-scheme: light) {
+    :root:not([lwtheme]) {
+        --coucou-veil: rgba(250, 248, 243, 0.55);
+        --coucou-veil-strong: rgba(250, 248, 243, 0.82);
+    }
+}
+.tabbrowser-tab:not([selected]) .tab-background {
+    background-color: var(--coucou-veil) !important;
+}
+#PersonalToolbar toolbarbutton.bookmark-item {
+    background-color: var(--coucou-veil) !important;
+    border-radius: 999px !important;
+    padding-inline: 8px !important;
+    margin-inline: 2px !important;
+}
+#PersonalToolbar toolbarbutton.bookmark-item:hover {
+    background-color: var(--coucou-veil-strong) !important;
+}
+#nav-bar toolbarbutton:not(#urlbar-container *) > .toolbarbutton-icon,
+#nav-bar toolbarbutton:not(#urlbar-container *) > .toolbarbutton-badge-stack,
+#TabsToolbar toolbarbutton > .toolbarbutton-icon {
+    background-color: var(--coucou-veil) !important;
+}
+#nav-bar toolbarbutton:not(#urlbar-container *):hover > .toolbarbutton-icon,
+#nav-bar toolbarbutton:not(#urlbar-container *):hover > .toolbarbutton-badge-stack,
+#TabsToolbar toolbarbutton:hover > .toolbarbutton-icon {
+    background-color: var(--coucou-veil-strong) !important;
+}

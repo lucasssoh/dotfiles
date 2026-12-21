@@ -6,7 +6,7 @@ The web browser, on `Super + B`. After installing, quit Firefox completely and s
 
 Firefox follows its **Website appearance** setting (Settings → General → Language and Appearance): Light, Dark or System. Dark is black.
 
-The tab strip and the toolbars are bare glass over the desktop's blur; the page keeps its own background. The colours apply with Firefox's default, Light and Dark themes. Pick another theme in Settings → Extensions & Themes, and Firefox shows that one.
+The tab strip and the toolbars are bare glass over the desktop's blur, with a light veil under the tabs, the address bar, the bookmarks and the buttons; the page keeps its own background. The colours apply with Firefox's default, Light and Dark themes. Pick another theme in Settings → Extensions & Themes, and Firefox shows that one.
 
 ## Tabs
 
