@@ -17,8 +17,9 @@ const img = (name) => `${BASE}/img/${name}`;
 
 // The three families, as Pellicule takes them (docs/screenshots/scenes.toml,
 // [settings.looks]): NAME.webp in Glass, NAME-ink.webp, NAME-tactique.webp.
-// A look shows only once its desktop is taken; a tool without its own
-// picture in a look keeps the Glass one.
+// A look shows only once its desktop is taken; until then the page is Glass,
+// with the bar's full screen. A tool without its own picture in a look keeps
+// the Glass one.
 const SHOTS = resolve(process.cwd(), '../docs/screenshots');
 const taken = (name) => existsSync(resolve(SHOTS, `${name}.webp`));
 const sfx = (look) => (look === 'glass' ? '' : `-${look}`);
@@ -27,7 +28,7 @@ const looks = [
   { id: 'ink', name: 'Ink', line: 'Ink: outlines, hard shadows, flat colours. Here Jellybeans.' },
   { id: 'tactique', name: 'Tactique', line: 'Ink with cut corners and a full band. Here Braise.' },
 ].filter((l) => l.id === 'glass' || taken(`desktop${sfx(l.id)}`));
-const desktop = (look) => (taken(`desktop${sfx(look)}`) ? `desktop${sfx(look)}` : 'showcase');
+const desktop = (look) => (taken(`desktop${sfx(look)}`) ? `desktop${sfx(look)}` : 'bar');
 // For each picture of a tool, the looks it stands for.
 const variants = (shot) => {
   const own = looks.filter((l) => l.id !== 'glass' && taken(`${shot}${sfx(l.id)}`)).map((l) => l.id);

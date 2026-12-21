@@ -170,7 +170,7 @@ h1 {
   border: 1px solid var(--c-line);
   overflow: hidden; background: var(--c-tile);
 }
-.screen img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.screen img { width: 100%; height: auto; }
 
 /* The family switch, over the desktop */
 .looks {
