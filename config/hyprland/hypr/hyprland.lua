@@ -406,16 +406,15 @@ hl.config({
         -- the whole pane read as a grey slab.
         blur = {
             enabled           = true,
-            -- About size × 2^passes wide: 12 px. Just past readable, on
-            -- purpose: a page's text behind a drawer shows as shapes, and
-            -- the wallpaper behind a Glass app keeps its forms and colours
-            -- but no grain. The width is near free (Kawase reads as many
-            -- pixels at any size); a pass at half the resolution of the
-            -- last costs little more. One pass at the same width looked
-            -- grainy. shell.qml's glassSize and glassPasses push the same
-            -- at rest.
-            size              = 3,
-            passes            = 2,
+            -- About size × 2^passes wide: 16 px. Past readable: a page's
+            -- text behind a drawer shows as shapes, and the wallpaper
+            -- behind a Glass app keeps its forms and colours but no grain.
+            -- A third pass rather than a wider step: smoother, and a pass
+            -- at half the resolution of the last costs little. One pass at
+            -- the same width looked grainy. shell.qml's glassSize and
+            -- glassPasses push the same at rest.
+            size              = 2,
+            passes            = 3,
             new_optimizations = true,
             xray              = false,
             ignore_opacity    = false,

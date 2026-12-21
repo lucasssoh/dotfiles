@@ -90,7 +90,11 @@ entry, searchbar entry, .nautilus-query-editor { border-width: 1px; border-color
 
 /* ---- the window: bare glass, Hyprland's blur behind it ------------------- */
 /* Header, sidebar and files show the blur with no tint of their own; its
-   brightness is the only tone. Popovers and dialogs keep their surface. */
+   brightness is the only tone. Popovers and dialogs keep their surface.
+   GTK 4.24 asks the compositor for blur itself (ext-background-effect),
+   only where `backdrop-filter` says: without it the region is empty and
+   Hyprland leaves the window clear. The radius is Hyprland's. */
+window.nautilus-window { backdrop-filter: blur(16px); }
 :root {
     --window-bg-color: transparent;
     --view-bg-color: transparent;
@@ -99,3 +103,7 @@ entry, searchbar entry, .nautilus-query-editor { border-width: 1px; border-color
     --sidebar-bg-color: transparent;
     --sidebar-backdrop-color: transparent;
 }
+/* On bare glass a quiet ink fades into what is behind it: the places
+   read in full ink, the current one marked by its veil. */
+.navigation-sidebar > row,
+.navigation-sidebar > row image { color: var(--ink-primary); }

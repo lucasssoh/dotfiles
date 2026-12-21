@@ -224,7 +224,7 @@ QtObject {
     // Everything ON the pane keeps its veiled card, which is what keeps
     // the text legible.
     //
-    // The blur stays just past readable (about 12 px) and keeps the colour
+    // The blur stays past readable (about 16 px) and keeps the colour
     // of what is behind: light lifts it a little ("Brume" settings), dark
     // dims it and pushes its colours. A tinted veil over it, even an
     // adaptive one, read as a grey slab next to the bare glass. The same
