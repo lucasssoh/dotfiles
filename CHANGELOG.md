@@ -11,7 +11,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 ### Changed
 
 - **Glass:** WezTerm, Neovim and Nautilus are bare glass: the desktop's blur, a little stronger, is their background, a touch darker in dark mode and lighter in light mode. Ink keeps them opaque. In Neovim, `--bg=black` stays black.
-- **Firefox:** the tab strip and the toolbars are bare glass over the desktop's blur, from Firefox's next start.
+- **Firefox:** the tab strip and the toolbars are bare glass over the desktop's blur, from Firefox's next start. The new tab's ground is plain, light or dark, in place of the Nuit wallpaper.
 - **Bar:** the theme now draws the whole bar, shape and colours. Ink gets outlined islands in the middle and on both sides; themes with cut corners get a full band with a cut tab in the middle and attached side sheets. Your `bar.json` is moved into `override.glass` on upgrade: Glass looks as before, the old file is kept as `bar.json.old`.
 
 ## 3.6.0 (December 21 2026)

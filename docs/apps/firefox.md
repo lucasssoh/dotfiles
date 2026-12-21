@@ -27,7 +27,7 @@ To put the tabs down the side, right-click them and choose *Turn on vertical tab
 - Drag pinned shortcuts to change their order.
 - The pencil, bottom right, opens Firefox's settings for the page.
 
-The ground is coucou's Nuit wallpaper, light or dark. Choose another wallpaper or colour with the pencil.
+The ground is plain, light or dark. Choose a wallpaper or colour with the pencil.
 
 A new profile starts with GitHub, YouTube, ChatGPT, Gemini, Claude and Wikipedia pinned, and without sponsored sites, news stories or weather.
 
