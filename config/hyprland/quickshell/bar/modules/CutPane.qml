@@ -37,19 +37,34 @@ Shape {
     // A line inset by h runs parallel to the cut: its leg grows by h(sqrt 2 - 1).
     readonly property real _k: pane._h * (Math.SQRT2 - 1)
 
+    // The fill stops on the outline's middle, so the line covers its
+    // edge: filled out to the pane's own edge, its antialiased rim showed
+    // past the line's on every cut. Up to an open edge it runs whole.
+    readonly property var _body: {
+        const h = pane._h, k = pane._k, W = pane.width, H = pane.height;
+        const leg = c => c > 0 ? c + k - h : 0;
+        const L = h, R = W - h;
+        const T = pane.openEdge === "top" ? 0 : h;
+        const B = pane.openEdge === "bottom" ? H : H - h;
+        const tl = leg(pane._tl), tr = leg(pane._tr), br = leg(pane._br), bl = leg(pane._bl);
+        const P = (x, y) => Qt.point(x, y);
+        // A notch's fillets: filled out along the outline up to the edge.
+        if (pane.openCut > 0 && pane.openEdge !== "") {
+            const e = IslandStyle.cutSize(pane.openCut) - k;
+            if (pane.openEdge === "top")
+                return [P(L - e, 0), P(R + e, 0), P(R, e), P(R, B - br), P(R - br, B),
+                        P(L + bl, B), P(L, B - bl), P(L, e), P(L - e, 0)];
+            return [P(L - e, H), P(L, H - e), P(L, T + tl), P(L + tl, T), P(R - tr, T),
+                    P(R, T + tr), P(R, H - e), P(R + e, H), P(L - e, H)];
+        }
+        return [P(L + tl, T), P(R - tr, T), P(R, T + tr), P(R, B - br), P(R - br, B),
+                P(L + bl, B), P(L, B - bl), P(L, T + tl), P(L + tl, T)];
+    }
     ShapePath {
         strokeWidth: -1
         strokeColor: "transparent"
         fillColor: pane.fillColor
-        startX: pane._tl; startY: 0
-        PathLine { x: pane.width - pane._tr; y: 0 }
-        PathLine { x: pane.width; y: pane._tr }
-        PathLine { x: pane.width; y: pane.height - pane._br }
-        PathLine { x: pane.width - pane._br; y: pane.height }
-        PathLine { x: pane._bl; y: pane.height }
-        PathLine { x: 0; y: pane.height - pane._bl }
-        PathLine { x: 0; y: pane._tl }
-        PathLine { x: pane._tl; y: 0 }
+        PathPolyline { path: pane._body }
     }
 
     // The outline, inset by half its width, clockwise from the top-left
