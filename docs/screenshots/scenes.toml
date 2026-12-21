@@ -49,18 +49,13 @@ style = "cartoon"
 theme = "braise"
 wallpaper = "collines-braise-ink-light.jxl"
 
-# The site's home page: the desktop in each family, Nautilus on the
-# repository, fastfetch in WezTerm, Balise open.
+# The site's home page: the empty desktop in each family, Balise open.
 [[scene]]
 name = "desktop"
 doc = "site/src/pages/index.astro"
 crop = "full"
 looks = ["ink", "tactique"]
 steps = [
-    "run nautilus --new-window {repo}",
-    "wait 2",
-    "run wezterm start --always-new-process --class pellicule-term --cwd {repo} -- sh -c 'sleep 1; clear; fastfetch; exec $SHELL'",
-    "wait 3",
     "ipc bar toggleBalise",
     "wait 1.4",
 ]
