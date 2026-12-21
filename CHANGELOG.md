@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). Major releases also get a code name, minor ones their date; patch releases have neither. On the stable channel, `cc-pkg-mng upgrade` moves you from one release to the next.
 
+## Unreleased
+
+### Fixed
+
+- **Updates:** going to 3.7.1 stopped at Sésame on `/etc/profile.d/zz-sesame.sh` (permission denied), and the bar waited for it; the file is now copied with sudo. Run `cc-pkg-mng upgrade` again.
+
 ## 3.7.1 (December 21 2026)
 
 ### Fixed
