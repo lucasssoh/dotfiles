@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). Major releases also get a code name, minor ones their date; patch releases have neither. On the stable channel, `cc-pkg-mng upgrade` moves you from one release to the next.
 
+## Unreleased
+
+### Fixed
+
+- **Sésame:** `ssh` and `git` in a terminal ask on the bar's card again where KDE is installed too, in place of the openssh-askpass window.
+
 ## 3.7.0 (December 21 2026)
 
 ### Added

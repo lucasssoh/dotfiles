@@ -18,6 +18,7 @@ build = ["rust", "cargo"]
 "config/hyprland/systemd/sesame.service" = "~/.config/systemd/user/sesame.service"
 "config/hyprland/sesame/askpass"         = "~/.local/bin/sesame-askpass"
 "config/hyprland/sesame/pinentry"        = "~/.local/bin/sesame-pinentry"
+"config/hyprland/sesame/profile.sh"      = "/etc/profile.d/zz-sesame.sh"
 
 [services]
 user = ["sesame"]
