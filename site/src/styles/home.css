@@ -130,18 +130,6 @@ html:not(.booted) body { overflow: hidden; }
 
 /* ── Hero ─────────────────────────────────────────────────────────────── */
 .hero { position: relative; overflow: hidden; }
-/* As wide as the screen, from the top: the gradient below takes it into the
-   page's grey before the hero ends. Scaled to the height of the hero, which
-   holds the video, it was cropped and shrunk by an odd factor. */
-.ground {
-  position: absolute; top: 0; left: 0; width: 100%; height: auto;
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-}
-.hero::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(to bottom, var(--c-bg-0) 55%, var(--c-bg) 100%);
-}
 .hero .wrap { z-index: 1; }
 
 .hero .wrap { padding: clamp(104px, 13vw, 160px) 0 clamp(40px, 6vw, 80px); text-align: center; }
@@ -292,7 +280,7 @@ footer span, footer a { min-height: 44px; display: inline-flex; align-items: cen
    (Coucou, Arcade: config/hyprland/hypr/themes) and its shapes: Ink an
    outline and a hard shadow, Tactique cut corners. */
 :root[data-look='ink'] {
-  --c-bg: #f5f3ee; --c-bg-0: rgb(245 243 238 / 0);
+  --c-bg: #f5f3ee;
   --c-ink: #1c1c1e; --c-ink-2: #56565b; --c-ink-3: #7a7a80;
   --c-tile: #ebe8e1; --c-glass: #ebe8e1;
   --c-on: #006b75; --c-on-ink: #f5f3ee;
@@ -300,14 +288,14 @@ footer span, footer a { min-height: 44px; display: inline-flex; align-items: cen
   --font-head: 'Fredoka', var(--font-ui);
 }
 :root[data-look='ink'][data-theme='dark'] {
-  --c-bg: #17171a; --c-bg-0: rgb(23 23 26 / 0);
+  --c-bg: #17171a;
   --c-ink: #f2f2f7; --c-ink-2: #8e8e93; --c-ink-3: #6e6e73;
   --c-tile: #232326; --c-glass: #232326;
   --c-on: #4fefff; --c-on-ink: #0e0e0e;
   --c-line: #000; --c-edge: #000;
 }
 :root[data-look='tactique'] {
-  --c-bg: #f6eedb; --c-bg-0: rgb(246 238 219 / 0);
+  --c-bg: #f6eedb;
   --c-ink: #1d1b22; --c-ink-2: #45404d; --c-ink-3: #6f6875;
   --c-tile: #ece0c6; --c-glass: #ece0c6;
   --c-on: #d2412b; --c-on-ink: #ffffff;
@@ -315,7 +303,7 @@ footer span, footer a { min-height: 44px; display: inline-flex; align-items: cen
   --font-head: 'Chakra Petch', var(--font-ui);
 }
 :root[data-look='tactique'][data-theme='dark'] {
-  --c-bg: #1d1b22; --c-bg-0: rgb(29 27 34 / 0);
+  --c-bg: #1d1b22;
   --c-ink: #f5ecd9; --c-ink-2: #d6ccb6; --c-ink-3: #a39983;
   --c-tile: #2a2731; --c-glass: #2a2731;
   --c-on: #f2b632; --c-on-ink: #1d1b22;
@@ -324,8 +312,6 @@ footer span, footer a { min-height: 44px; display: inline-flex; align-items: cen
 :root:is([data-look='ink'], [data-look='tactique']) :is(h1, .title, .install-text h2, .tool-name, .guide-name, .licence h2, .number strong, .brand) {
   font-family: var(--font-head); font-weight: 600; letter-spacing: -0.01em;
 }
-:root:is([data-look='ink'], [data-look='tactique']) .ground { display: none; }
-:root:is([data-look='ink'], [data-look='tactique']) .hero::after { content: none; }
 :root:is([data-look='ink'], [data-look='tactique']) :is(.nav, .glass) {
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
