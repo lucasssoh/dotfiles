@@ -27,6 +27,44 @@ scheme_wait = 3
 # Where the pointer waits during a take, clear of every scene: under it a
 # pop-up lightens and holds its timer.
 pointer = [960, 1100]
+# The look every scene is taken in, and the others a scene may ask for with
+# `looks`: style "default" is Glass, "cartoon" Ink; the theme is a file of
+# config/hyprland/hypr/themes; the wallpaper, a light/dark pair, follows.
+look = "glass"
+# Seconds for the shell and the apps to take a new look.
+look_wait = 4
+
+[settings.looks.glass]
+style = "default"
+theme = "coucou"
+wallpaper = "coucou-aube-plis.jxl"
+
+[settings.looks.ink]
+style = "cartoon"
+theme = "jellybeans-nvim"
+wallpaper = "collines-jellybeans-nvim-ink-light.jxl"
+
+[settings.looks.tactique]
+style = "cartoon"
+theme = "braise"
+wallpaper = "collines-braise-ink-light.jxl"
+
+# The site's home page: the desktop in each family, Nautilus on the
+# repository, fastfetch in WezTerm, Balise open.
+[[scene]]
+name = "desktop"
+doc = "site/src/pages/index.astro"
+crop = "full"
+looks = ["ink", "tactique"]
+steps = [
+    "run nautilus --new-window {repo}",
+    "wait 2",
+    "run wezterm start --always-new-process --class pellicule-term --cwd {repo} -- sh -c 'sleep 1; clear; fastfetch; exec $SHELL'",
+    "wait 3",
+    "ipc bar toggleBalise",
+    "wait 1.4",
+]
+after = ["ipc bar toggleBalise", "wait 0.8"]
 
 [[scene]]
 name = "bar"

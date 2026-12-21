@@ -60,6 +60,11 @@ Steps, one string each:
                                     icon=NAME, image=PATH ({repo}; a .webp is handed over
                                     as PNG), urgency=low|normal|critical
 
+A look is a theme and a wallpaper, from [settings.looks]: every scene is
+taken in the `look` of [settings] (Glass, coucou, whatever yours is), and a
+scene with `looks = ["ink", "tactique"]` is taken again in each, saved as
+NAME-LOOK.webp and NAME-LOOK-dark.webp. Your theme comes back at the end.
+
 A [[video]] may set its own `wallpaper`, and `repeat = [RATE, DELAY]`:
 the key repeat for the run (keys a second, ms before it starts), so a
 held key runs through a known number of cards; yours comes back at the
@@ -295,6 +300,27 @@ WALLPAPER_SET = Path.home() / ".config/hypr/scripts/wallpaper-set"
 # Prisme opens on the playlist's `last_static`, your own choice.
 PLAYLIST = Path.home() / ".config/hypr/wallpaper-playlist.json"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "pellicule"
+# The shell's look: which theme, Glass or Ink. Quickshell watches it.
+THEME_SELECTOR = Path.home() / ".config/hypr/shell-theme.json"
+THEME_DIR = Path.home() / ".config/hypr/themes"
+
+
+def look_set(look):
+    """Writes the look's style and theme where the shell reads them."""
+    THEME_SELECTOR.write_text(json.dumps({"style": look["style"], "theme": look["theme"]}, indent=2) + "\n")
+
+
+def looks_of(settings, scene):
+    """The looks a scene is taken in: the default one, then its own."""
+    return [settings.get("look", "glass")] + [l for l in scene.get("looks", []) if l != settings.get("look", "glass")]
+
+
+def shot_name(settings, scene, look, mode):
+    """NAME, NAME-dark; NAME-LOOK, NAME-LOOK-dark for a look of its own."""
+    name = scene["name"]
+    if look != settings.get("look", "glass"):
+        name += "-" + look
+    return name + ("" if mode == "light" else "-dark")
 # The wallpaper folder Prisme and wallpaper-set read, one line.
 PRISME_DIR_CONF = Path.home() / ".config/prisme/wallpapers.conf"
 
@@ -494,9 +520,23 @@ def check(settings, scenes, surface=None):
     wp = settings.get("wallpaper")
     if wp and subprocess.run([str(WALLPAPER_SET), "--resolve", wp], capture_output=True).returncode != 0:
         problems.append(f"settings: wallpaper {wp!r} is not in the wallpaper folder")
+    looks = settings.get("looks", {})
+    if settings.get("look", "glass") not in looks:
+        problems.append(f"settings: look {settings.get('look', 'glass')!r} is not in [settings.looks]")
+    for lname, look in looks.items():
+        if look.get("style") not in ("default", "cartoon"):
+            problems.append(f"looks.{lname}: style is \"default\" (Glass) or \"cartoon\" (Ink)")
+        if not (THEME_DIR / f"{look.get('theme', '')}.json").is_file():
+            problems.append(f"looks.{lname}: no theme {look.get('theme')!r} in {THEME_DIR}")
+        lwp = look.get("wallpaper")
+        if lwp and subprocess.run([str(WALLPAPER_SET), "--resolve", lwp], capture_output=True).returncode != 0:
+            problems.append(f"looks.{lname}: wallpaper {lwp!r} is not in the wallpaper folder")
     for s in scenes:
         name = s.get("name", "?")
         where = f"{name}"
+        for lname in s.get("looks", []):
+            if lname not in looks:
+                problems.append(f"{where}: look {lname!r} is not in [settings.looks]")
         if name in seen:
             problems.append(f"{where}: two scenes have this name")
         seen.add(name)
@@ -655,9 +695,21 @@ class Take:
         self.screen_changed = False
         self.saved_repeat = None
         self.saved_cursor_hidden = cursor_hidden_get()
+        self.saved_theme = THEME_SELECTOR.read_bytes() if THEME_SELECTOR.exists() else None
+        self.look = None
 
     def park(self):
         pointer_go(*place_point(*self.pointer))
+
+    def set_look(self, name):
+        """The theme and the wallpaper of a look of [settings.looks]."""
+        if name == self.look:
+            return
+        look = self.settings["looks"][name]
+        look_set(look)
+        wallpaper_set(look.get("wallpaper", self.wallpaper))
+        self.look = name
+        time.sleep(self.settings.get("look_wait", 3))
 
     def start(self):
         busy = [c for c in clients() if str(c["workspace"]["id"]) == self.ws]
@@ -816,6 +868,8 @@ class Take:
                 ipc("controller", "reset")
             if not self.saved_demo:
                 ipc("demo", "off")
+            if self.look is not None and self.saved_theme is not None:
+                THEME_SELECTOR.write_bytes(self.saved_theme)
             scheme_set(*self.saved_scheme)
             if self.saved_playlist is not None:
                 PLAYLIST.write_bytes(self.saved_playlist)
@@ -840,7 +894,7 @@ class Take:
             cursor_hide(self.saved_cursor_hidden)
 
 
-def shoot(scene, mode, take, out, settings):
+def shoot(scene, mode, take, out, settings, look=None):
     from PIL import Image
     take.park()
     for step in scene.get("steps", []):
@@ -849,7 +903,8 @@ def shoot(scene, mode, take, out, settings):
         sh("grim", "-o", SCREEN["name"], raw.name)
         img = Image.open(raw.name).convert("RGB")
     # The whole screen too, for the showcase pictures.
-    full = full_path(scene["name"], mode)
+    name = shot_name(settings, scene, look or settings.get("look", "glass"), mode)
+    full = CACHE / "full" / (name + ".png")
     full.parent.mkdir(parents=True, exist_ok=True)
     img.save(full)
     for step in scene.get("after", []):
@@ -862,7 +917,6 @@ def shoot(scene, mode, take, out, settings):
     width = scene.get("width", settings.get("width"))
     if width and img.width > width:
         img = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
-    name = scene["name"] + ("" if mode == "light" else "-dark")
     path = out / f"{name}.webp"
     img.save(path, quality=settings.get("quality", 85), method=6)
     return path
@@ -1358,16 +1412,21 @@ def main():
     taken = 0
     try:
         take.start()
-        for mode in modes:
-            todo = [s for s in scenes if mode in s.get("modes", ["light", "dark"])]
-            if not todo:
-                continue
-            scheme_set(*SCHEMES[mode])
-            time.sleep(settings.get("scheme_wait", 3))
-            for s in todo:
-                path = shoot(s, mode, take, out, settings)
-                taken += 1
-                say(f"{mode:<5} {s['name']:<16} {path.relative_to(REPO) if path.is_relative_to(REPO) else path}")
+        wanted = [settings.get("look", "glass")]
+        for s in scenes:
+            wanted += [l for l in looks_of(settings, s) if l not in wanted]
+        for look in wanted:
+            for mode in modes:
+                todo = [s for s in scenes if mode in s.get("modes", ["light", "dark"]) and look in looks_of(settings, s)]
+                if not todo:
+                    continue
+                take.set_look(look)
+                scheme_set(*SCHEMES[mode])
+                time.sleep(settings.get("scheme_wait", 3))
+                for s in todo:
+                    path = shoot(s, mode, take, out, settings, look)
+                    taken += 1
+                    say(f"{mode:<5} {look:<9} {s['name']:<16} {path.relative_to(REPO) if path.is_relative_to(REPO) else path}")
     except KeyboardInterrupt:
         say("interrupted, putting everything back")
     finally:
