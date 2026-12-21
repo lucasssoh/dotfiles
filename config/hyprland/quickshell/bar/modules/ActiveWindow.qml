@@ -60,7 +60,15 @@ Item {
         }
         return false;
     }
-    readonly property var toplevel: root.monitorWsHasRealWindow ? Hyprland.activeToplevel : null
+    // The model can also keep a closed window in a workspace's toplevels
+    // (Pellicule's, closed by address, left one behind on 9): the empty
+    // workspace then showed the window active elsewhere. The active window
+    // must be on this monitor's workspace too.
+    readonly property var toplevel: {
+        const t = Hyprland.activeToplevel;
+        if (!root.monitorWsHasRealWindow || !t) return null;
+        return t.workspace && t.workspace !== root.monitorWs ? null : t;
+    }
     readonly property bool hasWindow: root.toplevel !== null
 
     // Chromium-based browsers (Brave included) already have the active
