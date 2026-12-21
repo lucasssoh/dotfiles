@@ -1490,6 +1490,7 @@ Item {
             strokeWidth: DrawerTheme.edgeWidth(1)
             strokeColor: root.rowIslandRim
             openEdge: root.rowIslandOpenEdge
+            openCut: root.rowIslandOpenCut
         }
         PaneEdge {
             visible: !IslandStyle.cut

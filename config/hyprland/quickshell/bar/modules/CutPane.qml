@@ -21,6 +21,9 @@ Shape {
     property color strokeColor: "black"
     // An edge left without a line: "top", "bottom" or "".
     property string openEdge: ""
+    // A notch's cut fillet of this radius (NotchStrip) joins the open
+    // edge: the outline runs along it.
+    property real openCut: 0
 
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
@@ -61,6 +64,15 @@ Shape {
         const top = [P(L, T + tl), P(L + tl, T), P(R - tr, T), P(R, T + tr)];
         const right = [P(R, B - br)];
         const bottom = [P(R - br, B), P(L + bl, B), P(L, B - bl)];
+        // A notch's cut fillets: the line turns out along them up to the
+        // open edge, in one stroke so each turn is a clean mitre. NotchStrip
+        // fills them and draws the same diagonal.
+        if (pane.openCut > 0 && pane.openEdge !== "") {
+            const e = IslandStyle.cutSize(pane.openCut) - k;
+            if (pane.openEdge === "top")
+                return [P(W + e + 1, -h - 1), P(R, e)].concat(right, bottom, [P(L, e), P(-e - 1, -h - 1)]);
+            return [P(-e - 1, H + h + 1), P(L, H - e)].concat(top, [P(R, H - e), P(W + e + 1, H + h + 1)]);
+        }
         if (pane.openEdge === "top")
             return [P(R, -1)].concat(right, bottom, [P(L, -1)]);
         if (pane.openEdge === "bottom")
