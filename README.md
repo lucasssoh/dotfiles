@@ -18,9 +18,15 @@
 
 A desktop built on [Hyprland](https://hyprland.org/) and [Quickshell](https://quickshell.org/), with its own bar, its own tools, and a manager that installs it and keeps it up to date.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/showcase-dark.webp"><img src="docs/screenshots/showcase.webp" alt="Two screens: the controller menu, and the calendar with Balise"></picture>
+<table>
+<tr>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-dark.webp"><img src="docs/screenshots/desktop.webp" alt="The desktop in Glass, with Balise open"></picture><br>Glass, the default</td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-ink-dark.webp"><img src="docs/screenshots/desktop-ink.webp" alt="The desktop in Ink, with Balise open"></picture><br>Ink, here in Coucou</td>
+<td align="center" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-tactique-dark.webp"><img src="docs/screenshots/desktop-tactique.webp" alt="The desktop in Tactique, with Balise open"></picture><br>Tactique, here in Arcade, on a <a href="https://wallhaven.cc/w/ym929g">Wallhaven</a> wallpaper</td>
+</tr>
+</table>
 
-**Documentation and video: https://lucasssoh.github.io/dotfiles/**
+**Documentation: https://lucasssoh.github.io/dotfiles/**
 
 ## Install
 
