@@ -34,7 +34,7 @@ pointer = [960, 1100]
 # the picture on the site.
 look = "glass"
 # Seconds for the shell and the apps to take a new look.
-look_wait = 4
+look_wait = 6
 
 [settings.looks.glass]
 style = "default"
@@ -93,6 +93,7 @@ steps = [
 
 [[scene]]
 name = "balise"
+looks = ["ink", "tactique"]
 doc = "docs/bar/balise.md"
 crop = [1120, 0, 800, 500]
 steps = ["ipc bar toggleBalise", "wait 1.4"]
@@ -107,6 +108,7 @@ after = ["ipc bar toggleBalise", "wait 0.8"]
 
 [[scene]]
 name = "mixer"
+looks = ["ink", "tactique"]
 doc = "docs/bar/mixer.md"
 crop = [960, 0, 960, 600]
 steps = ["ipc bar toggleMixer", "wait 1.4"]
@@ -128,6 +130,7 @@ after = ["ipc bar toggleCalendar", "wait 0.8"]
 
 [[scene]]
 name = "notifications"
+looks = ["ink", "tactique"]
 doc = "docs/bar/notifications.md"
 crop = [1280, 0, 640, 1000]
 # Two from Prisme in a row show the sender once; the screenshot shows in
@@ -185,15 +188,17 @@ after = ["ipc clock freeze 10:42:00", "wait 1.5"]
 
 [[scene]]
 name = "keybinds"
+looks = ["ink", "tactique"]
 doc = "docs/keybindings.md"
 crop = "full"
 steps = ["ipc bar keybindsPress", "wait 1.5"]
+after = ["ipc bar keybindsRelease", "wait 1"]
 
 [[scene]]
 name = "keybinds-shift"
 doc = "docs/keybindings.md"
 crop = "full"
-steps = ["ipc bar keybindsShift true", "wait 0.8"]
+steps = ["ipc bar keybindsPress", "wait 1.5", "ipc bar keybindsShift true", "wait 0.8"]
 after = ["ipc bar keybindsShift false", "ipc bar keybindsRelease", "wait 1"]
 
 [[scene]]
@@ -204,6 +209,7 @@ steps = ["run fuzzel", "wait 1.2"]
 
 [[scene]]
 name = "roue"
+looks = ["ink", "tactique"]
 doc = "docs/tools/roue.md"
 crop = [480, 300, 960, 600]
 steps = ["run ~/.local/bin/roue power", "wait 1.5"]
@@ -218,6 +224,7 @@ after = ["ipc bar sesameCancel", "wait 0.8"]
 
 [[scene]]
 name = "prisme"
+looks = ["ink", "tactique"]
 doc = "docs/tools/prisme.md"
 crop = "full"
 steps = ["run ~/.local/bin/prisme", "wait 4"]
@@ -248,6 +255,7 @@ steps = ["run {repo}/docs/screenshots/antenne-sandbox", "wait 14", "key space", 
 
 [[scene]]
 name = "antenne-shows"
+looks = ["ink", "tactique"]
 doc = "docs/apps/antenne.md"
 crop = "full"
 modes = ["dark"]
@@ -300,6 +308,7 @@ after = ["ipc controller reset", "wait 0.5"]
 
 [[scene]]
 name = "controller-menu"
+looks = ["ink", "tactique"]
 doc = "docs/tools/manette.md"
 crop = [320, 200, 1280, 800]
 steps = [
