@@ -59,6 +59,9 @@ end
 
 local active_bg = "default"
 local active_name, active_scheme = nil, "auto"
+-- The surface asked for (:SetTheme, the cache); active_bg is what is
+-- painted, which Glass may turn transparent.
+local chosen_bg = "default"
 
 -- Relative luminance of a highlight colour. nvim_get_hl hands colours back
 -- as 0xRRGGBB integers; strings are accepted too so the helper stays usable
@@ -164,6 +167,17 @@ local function synced_background()
     return palette and type(palette.bg) == "string" and palette.bg or nil
 end
 
+-- Glass: the shell's sync wrote its palette file with no palette in it.
+-- The terminal is then bare glass (wezterm.lua), so the default surface is
+-- transparent too, letting the blur through. black and transparent stay
+-- as asked; elsewhere (no file: SSH, a tty) default stays the theme's.
+local function surface(bg)
+    if bg ~= "default" or synced_background() then
+        return bg
+    end
+    return vim.uv.fs_stat(require("coucou").synced_path) and "transparent" or bg
+end
+
 local function apply_bg(bg, color_override)
     if bg == "transparent" then
         apply_transparency()
@@ -249,17 +263,19 @@ local function set_glass_surfaces(name)
 end
 
 local function apply_theme(name, bg, scheme)
-    active_bg = bg or "default"
+    chosen_bg = bg or "default"
     active_name = name
     active_scheme = scheme or "auto"
-    -- Read by lualine's coucou theme so its b/c segments are born
-    -- transparent instead of being painted and then cleared.
-    vim.g.theme_bg = active_bg
 
     -- Set before colorscheme() so a theme's colors/*.lua can branch on
     -- vim.o.background (used by coucou's dark/light palette switch).
     vim.o.background = resolve_background(active_scheme)
     set_glass_surfaces(name)
+    -- After the background: the palette read depends on it. Read by
+    -- lualine's coucou theme so its b/c segments are born transparent
+    -- instead of being painted and then cleared.
+    active_bg = surface(chosen_bg)
+    vim.g.theme_bg = active_bg
 
     local ok, err = pcall(vim.cmd.colorscheme, name)
     if not ok then
@@ -309,7 +325,7 @@ local function follow_system(on)
                     local bg = line:match("prefer%-dark") and "dark" or "light"
                     local follows = active_scheme == "auto" or active_name == "coucou"
                     if follows and active_name and bg ~= vim.o.background then
-                        apply_theme(active_name, bg, active_scheme == "auto" and "auto" or bg)
+                        apply_theme(active_name, chosen_bg, active_scheme == "auto" and "auto" or bg)
                     end
                 end
             end
@@ -348,7 +364,7 @@ local function follow_palette()
         vim.defer_fn(function()
             pending = false
             if active_name then
-                apply_theme(active_name, active_bg, active_scheme)
+                apply_theme(active_name, chosen_bg, active_scheme)
             end
         end, 100)
     end)
@@ -357,7 +373,7 @@ end
 -- :SetTheme [--auto|--light|--dark] [--bg=default|black|transparent] <theme>
 -- A flag left out keeps its current value.
 vim.api.nvim_create_user_command("SetTheme", function(opts)
-    local bg     = active_bg
+    local bg     = chosen_bg
     local scheme = active_scheme
     local name   = nil
 
@@ -412,10 +428,9 @@ end, {
 
 -- Startup: load the saved theme + bg
 local saved_name, saved_bg, saved_scheme = load_saved_theme()
-active_bg = saved_bg
+chosen_bg = saved_bg
 active_name = saved_name
 active_scheme = saved_scheme
-vim.g.theme_bg = active_bg
 
 -- Set before the active theme's colorscheme() runs below (lazy.nvim's
 -- config() for the priority=1000 spec fires synchronously inside
@@ -423,6 +438,8 @@ vim.g.theme_bg = active_bg
 -- so this assignment lands in time for colors/*.lua to see it).
 vim.o.background = resolve_background(saved_scheme)
 set_glass_surfaces(saved_name)
+active_bg = surface(chosen_bg)
+vim.g.theme_bg = active_bg
 
 -- A bare :colorscheme (or one that reloads itself) repaints backgrounds
 -- from scratch; reapply transparency after it when that is the active mode.
@@ -441,7 +458,7 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 vim.api.nvim_create_autocmd("VimEnter", {
     once = true,
     callback = function()
-        apply_bg(saved_bg, synced_background())
+        apply_bg(active_bg, synced_background())
         -- lualine built its theme when the colorscheme loaded, before
         -- bufferline had defined the fill it borrows: build it again now.
         vim.schedule(function()

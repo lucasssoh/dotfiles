@@ -28,9 +28,9 @@ config.automatically_reload_config = true
 -- is absent when the config is read outside the GUI (the CLI, the mux).
 local light = wezterm.gui ~= nil and wezterm.gui.get_appearance():find("Light") ~= nil
 
--- Opaque by default, a plain dark or light terminal. A
--- window_background_opacity below 1 in local.lua lets the compositor's
--- blur show through, the tab bar included.
+-- Opaque in Ink, bare glass in Glass (see the theme's colours below):
+-- Hyprland's blur, tinted by its brightness, is the background. local.lua
+-- can set window_background_opacity either way, the tab bar following.
 config.window_background_opacity = 1.0
 config.macos_window_background_blur = 0
 config.window_decorations = "NONE"
@@ -150,6 +150,10 @@ local state = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/stat
 local shared_path = state .. "/coucou-shell/theme/wezterm-theme.lua"
 wezterm.add_to_config_reload_watch_list(shared_path)
 local shared_ok, shared = pcall(dofile, shared_path)
+-- Glass: the sync wrote the file with no theme in it.
+if shared_ok and shared == nil then
+  config.window_background_opacity = 0.0
+end
 if shared_ok and type(shared) == "table" then
   local themed = light and shared.light or shared.dark
   if type(themed) == "table" then

@@ -90,11 +90,11 @@ Five keys are optional:
 
 ## WezTerm and Neovim
 
-In Ink, they take the selected theme's colours, light or dark, and follow when it changes. In Glass, they keep their own coucou colours. In Neovim, the `coucou` colorscheme takes the whole palette; any other colorscheme keeps its colours on the theme's background, except with `--bg=transparent`.
+In Ink, they take the selected theme's colours, light or dark, and follow when it changes, on an opaque background. In Glass, they keep their own coucou colours on bare glass: the desktop's blur is the background, darker in dark mode and lighter in light mode. In Neovim, the `coucou` colorscheme takes the whole palette; any other colorscheme keeps its colours on the theme's background, except with `--bg=transparent`. `--bg=black` keeps Neovim black in Glass too.
 
 ## Nautilus and the viewers
 
-In the cartoon look, [Nautilus](../apps/nautilus.md), Nemo, other apps' file dialogs, [swayimg](../apps/swayimg.md), [Liseuse](../tools/liseuse.md) and the [font viewer](../tools/fontview.md) take the theme's colours and font. In Nautilus, the buttons, the current folder and place, a selected file with its name, the disk gauges and the status pill carry the outline, and folders take the theme's folder colour. Nautilus, Nemo and the font viewer change with the theme at once, swayimg and Liseuse the next time they open.
+In the cartoon look, [Nautilus](../apps/nautilus.md), Nemo, other apps' file dialogs, [swayimg](../apps/swayimg.md), [Liseuse](../tools/liseuse.md) and the [font viewer](../tools/fontview.md) take the theme's colours and font. In Nautilus, the buttons, the current folder and place, a selected file with its name, the disk gauges and the status pill carry the outline, and folders take the theme's folder colour. Nautilus, Nemo and the font viewer change with the theme at once, swayimg and Liseuse the next time they open. In Glass, Nautilus's window is bare glass over the desktop's blur; its menus and dialogs keep their surface.
 
 ## Colours
 

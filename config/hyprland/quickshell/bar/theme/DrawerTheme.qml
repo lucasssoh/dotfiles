@@ -224,10 +224,12 @@ QtObject {
     // Everything ON the pane keeps its veiled card, which is what keeps
     // the text legible.
     //
-    // The blur stays just past readable (about 8 px) and keeps the colour
+    // The blur stays just past readable (about 12 px) and keeps the colour
     // of what is behind: light lifts it a little ("Brume" settings), dark
-    // dims it only slightly and pushes its colours. A tinted veil over it,
-    // even an adaptive one, read as a grey slab next to the bare glass.
+    // dims it and pushes its colours. A tinted veil over it, even an
+    // adaptive one, read as a grey slab next to the bare glass. The same
+    // blur is behind the Glass apps (WezTerm, Nautilus, Firefox), whose
+    // only tone is this brightness.
     //
     // The blur's settings are global to Hyprland, so the bar pushes the
     // pair for the current mode whenever it flips (shell.qml, GLASS TONE).
@@ -235,7 +237,7 @@ QtObject {
     // for, and a hard outline instead of bright glass.
     readonly property bool glass: !ShellTheme.cartoon
     readonly property color glassPane: "transparent"
-    readonly property real glassBrightness: root.dark ? 0.90 : 0.92
+    readonly property real glassBrightness: root.dark ? 0.82 : 1.08
     readonly property real glassContrast: root.dark ? 1.0 : 0.82
     readonly property real glassVibrancy: root.dark ? 1.0 : 0.6
     readonly property real glassVibrancyDarkness: 0.0

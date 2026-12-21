@@ -18,7 +18,7 @@ cc-pkg-mng install wezterm
 
 ## Author's setup
 
-The `config-wezterm` unit, when adopted: [`config/wezterm/wezterm.lua`](../../config/wezterm/wezterm.lua). An opaque terminal in Adwaita Mono, light or dark with the desktop.
+The `config-wezterm` unit, when adopted: [`config/wezterm/wezterm.lua`](../../config/wezterm/wezterm.lua). A terminal in Adwaita Mono, light or dark with the desktop: opaque in Ink, bare glass over the desktop's blur in Glass.
 
 | Key | Does |
 |---|---|

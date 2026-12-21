@@ -87,3 +87,15 @@ list.boxed-list,
 popover > contents { border-color: var(--glass-edge); }
 popover modelbutton:hover { background-color: var(--glass-act); color: var(--ink-primary); }
 entry, searchbar entry, .nautilus-query-editor { border-width: 1px; border-color: var(--glass-edge); }
+
+/* ---- the window: bare glass, Hyprland's blur behind it ------------------- */
+/* Header, sidebar and files show the blur with no tint of their own; its
+   brightness is the only tone. Popovers and dialogs keep their surface. */
+:root {
+    --window-bg-color: transparent;
+    --view-bg-color: transparent;
+    --headerbar-bg-color: transparent;
+    --headerbar-backdrop-color: transparent;
+    --sidebar-bg-color: transparent;
+    --sidebar-backdrop-color: transparent;
+}

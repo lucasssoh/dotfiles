@@ -7,12 +7,18 @@
 -- ============================================================
 
 -- ============================================================
--- WEZTERM
+-- GLASS APPS — WezTerm, Nautilus
 -- ============================================================
--- hl.window_rule({
---     match   = { class = "org.wezfurlong.wezterm" },
---     opacity = "0.95 override",
--- })
+-- In Glass their background is bare (wezterm.lua, nautilus/glass.css)
+-- and Hyprland's blur shows through.
+-- xray: they blur the wallpaper alone, which Hyprland blurs once and
+-- keeps, instead of the windows under them. Tiled windows never overlap,
+-- so nothing changes on screen, and typing or scrolling no longer redoes
+-- the blur behind them. In Ink they are opaque and this does nothing.
+hl.window_rule({
+    match = { class = "^(org.wezfurlong.wezterm|org.gnome.Nautilus)$" },
+    xray  = true,
+})
 
 -- ============================================================
 -- SYSTEM DIALOGS — always floating and centered
