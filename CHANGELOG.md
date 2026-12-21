@@ -7,6 +7,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 ### Fixed
 
 - **Sésame:** `ssh` and `git` in a terminal ask on the bar's card again where KDE is installed too, in place of the openssh-askpass window.
+- **Updates:** 3.7.0 reaches the dnf repository; its release had been left out again.
 
 ## 3.7.0 (December 21 2026)
 
