@@ -21,6 +21,12 @@ concurrency:
 
 jobs:
   repo:
+    # A release commit is deployed by its tag's Release run, once the
+    # release exists. Deployed from the master push first, Pages kept that
+    # build, made before the release, for the commit: the tag's deploy of
+    # the same commit changed nothing and the dnf repository missed the
+    # release.
+    if: "${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, ' : the changelog ready for the tag')) }}"
     runs-on: ubuntu-latest
     container: fedora:44
     steps:
