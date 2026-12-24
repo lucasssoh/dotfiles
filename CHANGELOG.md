@@ -13,6 +13,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 
 ### Fixed
 
+- **Bar:** side notches on a floating bar curve down at the screen edges, and windows keep their gap below them.
 - **Bar:** an empty workspace could show the title of a window on another one.
 
 ## 3.7.2 (December 21 2026)

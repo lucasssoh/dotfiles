@@ -155,10 +155,11 @@ Singleton {
     property real edgeRadius: 18
     property real innerRadius: 18
     property real fillet: 18
-    // Solid style: the gap between the bar and the windows (the same as
-    // on every other side), and the concave corners under it, concentric
-    // with the windows' own.
-    readonly property int gap: root.solid ? root.edgeGap : 0
+    // A solid bar, or side notches (which reach the band's bottom): the
+    // gap between the bar and the windows (the same as on every other
+    // side), and the concave corners under it, concentric with the
+    // windows' own.
+    readonly property int gap: root.solid || root.sides === "notch" ? root.edgeGap : 0
     readonly property real cornerRadius: root.outerRadius
 
     onDarkModeChanged: root.resolve()

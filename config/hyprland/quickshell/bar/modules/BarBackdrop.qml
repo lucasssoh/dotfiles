@@ -151,14 +151,12 @@ Item {
                 if (root.sides === "notch") {
                     rect(0, 0, L, H, 0, 0, xl ? 0 : innerR, 0);
                     rect(R, 0, W, H, 0, 0, 0, xr ? 0 : innerR);
-                    // On a solid bar the side shapes reach the screen edges,
-                    // so they have to carry the same concave descent under
-                    // those edges as the bar itself, in the sides' own colour.
-                    // Not over a sheet, which carries the side down instead.
-                    if (root.solid) {
-                        if (!xl) fillet(0, H, root.corner, 1);
-                        if (!xr) fillet(W, H, root.corner, -1);
-                    }
+                    // The side shapes reach the screen edges, so they carry
+                    // the same concave descent under those edges as a solid
+                    // bar, in the sides' own colour. Not over a sheet, which
+                    // carries the side down instead.
+                    if (!xl) fillet(0, H, root.corner, 1);
+                    if (!xr) fillet(W, H, root.corner, -1);
                     fillet(L, 0, root.fillet, 1);
                     fillet(R, 0, root.fillet, -1);
                 } else {
@@ -216,13 +214,9 @@ Item {
                         if (extended) {
                             ctx.moveTo(end - h, H + 1);
                         } else {
-                            if (root.solid) {
-                                const ec = cs(c) - k;
-                                ctx.moveTo(-h, H + ec);
-                                ctx.lineTo(ec, H - h);
-                            } else {
-                                ctx.moveTo(0, H - h);
-                            }
+                            const ec = cs(c) - k;
+                            ctx.moveTo(-h, H + ec);
+                            ctx.lineTo(ec, H - h);
                             const ei = cs(innerR) + k;
                             ctx.lineTo(end - ei, H - h);
                             ctx.lineTo(end - h, H - ei);
@@ -240,10 +234,7 @@ Item {
                         ctx.stroke();
                         return;
                     }
-                    if (root.solid)
-                        ctx.arc(c, H + c, c + h, Math.PI, 1.5 * Math.PI, false);
-                    else
-                        ctx.moveTo(0, H - h);
+                    ctx.arc(c, H + c, c + h, Math.PI, 1.5 * Math.PI, false);
                     ctx.lineTo(end - innerR, H - h);
                     if (innerR > h)
                         ctx.arc(end - innerR, H - innerR, innerR - h, Math.PI / 2, 0, true);
