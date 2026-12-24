@@ -17,7 +17,7 @@ The theme draws the whole bar, shape and colours. Each family has its own:
 | Family | Themes | Bar |
 |---|---|---|
 | Glass | `"style": "default"` in [`shell-theme.json`](../session/theme.md#the-shell-theme) | Floating: a translucent band, the island in the middle, text that follows the wallpaper |
-| Ink | `"style": "cartoon"` | Floating: outlined islands in the middle and on both sides, nothing under them |
+| Ink | `"style": "cartoon"` | Floating: an outlined island in the middle, notches on both sides, nothing under them |
 | Tactique | `"style": "cartoon"` with a theme whose corners are cut | Solid: a full band, the centre as a cut tab hanging from it, side sheets attached |
 
 The bar's settings live in `~/.config/hypr/bar.json`. Every key is optional. Saving the file restarts the bar, so the new edge and the new look apply together.

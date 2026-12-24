@@ -211,7 +211,7 @@ Singleton {
             style: "floating", sheets: "floating",
             fill: { colour: "panel", opacity: 0 },
             center: { style: "island", fill: { colour: "accent", opacity: 1 } },
-            sides: { style: "island", fill: { colour: "panel", opacity: 1 } }
+            sides: { style: "notch", fill: { colour: "panel", opacity: 1 } }
         },
         tactique: {
             style: "solid", sheets: "attached",
