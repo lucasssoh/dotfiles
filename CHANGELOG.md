@@ -9,6 +9,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 - **Website:** the home page shows the desktop in Glass, Ink and Tactique, picked above it, and the whole page takes the family's colours and shapes. The film is gone from it.
 - **Pellicule:** a scene can be taken in other looks, a theme and a wallpaper each, saved as NAME-LOOK.webp; every scene is taken in Glass, whatever look is on screen.
 - **Bar:** Ink hangs its side blocks from the edge as notches, in place of floating islands.
+- **Bar:** in Tactique, Programme and the notification centre slide in from the edge, as in the other families, in place of unrolling from the bar.
 
 ### Fixed
 

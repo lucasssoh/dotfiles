@@ -17,9 +17,10 @@ import "../services"
 //   attached            the bar's side group carried on down: as wide as
 //                       that group (SheetGeometry), flush with the bar and
 //                       the edge, meeting the far edge of the screen in a
-//                       concave curve. It unrolls from the bar, and the bar
-//                       draws its half of the join (BarBackdrop's
-//                       extendLeft and extendRight).
+//                       concave curve. The bar draws its half of the join
+//                       (BarBackdrop's extendLeft and extendRight).
+//
+// Both slide in from the edge, under the bar.
 //
 //   SideSheet { edge: "right"; open: …; screen: …; SomeContent { anchors.fill: parent } }
 PanelWindow {
@@ -67,9 +68,9 @@ PanelWindow {
     // screen, before the slide) and every click went through the sheet.
     mask: Region {
         x: panel.x + slider.x
-        y: sheet.attached ? reveal.y : panel.y
+        y: panel.y
         width: panel.width
-        height: sheet.attached ? reveal.height : panel.height
+        height: panel.height
     }
     // The glass over the rectangle, dropped near the end of a close: the
     // region reaches the compositor a frame or two late and left a blurred
@@ -77,130 +78,120 @@ PanelWindow {
     BackgroundEffect.blurRegion: SmoothRegion {
         pixelRatio: sheet.devicePixelRatio
         x: panel.x + slider.x
-        y: sheet.attached ? reveal.y : panel.y
+        y: panel.y
         width: DrawerTheme.glass && sheet.shown > 0.2 ? panel.width : 0
-        height: sheet.attached ? reveal.height : panel.height
+        height: panel.height
         radius: panel.radius
     }
 
-    // Attached: what is unrolled so far, from the bar. Floating: all of it.
+    // The slide in from the edge.
     Item {
-        id: reveal
-        width: parent.width
-        height: sheet.attached ? Math.round(parent.height * sheet.shown) : parent.height
-        y: BarPosition.bottom ? parent.height - height : 0
-        clip: sheet.attached
+        id: slider
+        width: sheet.width
+        height: sheet.height
+        x: (sheet.atLeft ? -1 : 1) * (1 - sheet.shown) * sheet.width
 
-        // Floating: the slide in from the edge.
-        Item {
-            id: slider
-            width: sheet.width
-            height: sheet.height
-            x: sheet.attached ? 0 : (sheet.atLeft ? -1 : 1) * (1 - sheet.shown) * sheet.width
-            y: BarPosition.bottom ? reveal.height - height : 0
-
-            // Attached: the rectangle and its concave curve, with the edge
-            // running down from the bar's.
-            Canvas {
-                id: shape
-                visible: sheet.attached
-                readonly property bool cut: IslandStyle.cut
-                onCutChanged: requestPaint()
-                anchors.fill: parent
-                readonly property color fill: DrawerTheme.paneTop
-                readonly property real ink: DrawerTheme.edgeWidth(1)
-                readonly property color inkColour: DrawerTheme.edgeColour(DrawerTheme.paneRim)
-                onFillChanged: requestPaint()
-                onInkChanged: requestPaint()
-                onInkColourChanged: requestPaint()
-                onWidthChanged: requestPaint()
-                onHeightChanged: requestPaint()
-                onVisibleChanged: requestPaint()
-                Connections {
-                    target: sheet
-                    function onCurveChanged() { shape.requestPaint() }
-                    function onAtLeftChanged() { shape.requestPaint() }
-                }
-                Connections {
-                    target: BarPosition
-                    function onBottomChanged() { shape.requestPaint() }
-                }
-                onPaint: {
-                    const ctx = getContext("2d");
-                    ctx.reset();
-                    if (!visible) return;
-                    // Drawn as the right-hand sheet hanging from a top bar,
-                    // flipped for the others.
-                    if (sheet.atLeft) { ctx.translate(width, 0); ctx.scale(-1, 1); }
-                    if (BarPosition.bottom) { ctx.translate(0, height); ctx.scale(1, -1); }
-                    const a = sheet.curve, x0 = a, H = height;
-                    const rgba = c => "rgba(" + Math.round(c.r * 255) + "," + Math.round(c.g * 255) + ","
-                        + Math.round(c.b * 255) + "," + c.a + ")";
-                    ctx.fillStyle = rgba(fill);
-                    ctx.fillRect(x0, 0, width - x0, H);
-                    // The concave curve, 1 px over the rectangle so no seam
-                    // shows between them.
-                    // A theme that cuts its corners: a straight joint of
-                    // the same depth.
-                    const cc = shape.cut ? IslandStyle.cutSize(a) : a;
+        // Attached: the rectangle and its concave curve, with the edge
+        // running down from the bar's.
+        Canvas {
+            id: shape
+            visible: sheet.attached
+            readonly property bool cut: IslandStyle.cut
+            onCutChanged: requestPaint()
+            anchors.fill: parent
+            readonly property color fill: DrawerTheme.paneTop
+            readonly property real ink: DrawerTheme.edgeWidth(1)
+            readonly property color inkColour: DrawerTheme.edgeColour(DrawerTheme.paneRim)
+            onFillChanged: requestPaint()
+            onInkChanged: requestPaint()
+            onInkColourChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onVisibleChanged: requestPaint()
+            Connections {
+                target: sheet
+                function onCurveChanged() { shape.requestPaint() }
+                function onAtLeftChanged() { shape.requestPaint() }
+            }
+            Connections {
+                target: BarPosition
+                function onBottomChanged() { shape.requestPaint() }
+            }
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                if (!visible) return;
+                // Drawn as the right-hand sheet hanging from a top bar,
+                // flipped for the others.
+                if (sheet.atLeft) { ctx.translate(width, 0); ctx.scale(-1, 1); }
+                if (BarPosition.bottom) { ctx.translate(0, height); ctx.scale(1, -1); }
+                const a = sheet.curve, x0 = a, H = height;
+                const rgba = c => "rgba(" + Math.round(c.r * 255) + "," + Math.round(c.g * 255) + ","
+                    + Math.round(c.b * 255) + "," + c.a + ")";
+                ctx.fillStyle = rgba(fill);
+                ctx.fillRect(x0, 0, width - x0, H);
+                // The concave curve, 1 px over the rectangle so no seam
+                // shows between them.
+                // A theme that cuts its corners: a straight joint of
+                // the same depth.
+                const cc = shape.cut ? IslandStyle.cutSize(a) : a;
+                ctx.beginPath();
+                ctx.moveTo(x0 + 1, H - cc);
+                ctx.lineTo(x0 + 1, H);
+                ctx.lineTo(x0 - cc, H);
+                if (!shape.cut) ctx.arc(x0 - a, H - a, a, Math.PI / 2, 0, true);
+                ctx.closePath();
+                ctx.fill();
+                // Down from the bar (whose own line it continues), then
+                // along the curve. Never on the screen's edges.
+                if (ink > 0) {
+                    const h = ink / 2;
+                    ctx.lineWidth = ink;
+                    ctx.strokeStyle = rgba(inkColour);
                     ctx.beginPath();
-                    ctx.moveTo(x0 + 1, H - cc);
-                    ctx.lineTo(x0 + 1, H);
-                    ctx.lineTo(x0 - cc, H);
-                    if (!shape.cut) ctx.arc(x0 - a, H - a, a, Math.PI / 2, 0, true);
-                    ctx.closePath();
-                    ctx.fill();
-                    // Down from the bar (whose own line it continues), then
-                    // along the curve. Never on the screen's edges.
-                    if (ink > 0) {
-                        const h = ink / 2;
-                        ctx.lineWidth = ink;
-                        ctx.strokeStyle = rgba(inkColour);
-                        ctx.beginPath();
-                        ctx.moveTo(x0 + h, -1);
-                        if (shape.cut) {
-                            const e = cc - h * (Math.SQRT2 - 1);
-                            ctx.lineTo(x0 + h, H - e);
-                            ctx.lineTo(x0 - e, H + h);
-                        } else {
-                            ctx.lineTo(x0 + h, H - a);
-                            ctx.arc(x0 - a, H - a, a + h, 0, Math.PI / 2, false);
-                        }
-                        ctx.stroke();
+                    ctx.moveTo(x0 + h, -1);
+                    if (shape.cut) {
+                        const e = cc - h * (Math.SQRT2 - 1);
+                        ctx.lineTo(x0 + h, H - e);
+                        ctx.lineTo(x0 - e, H + h);
+                    } else {
+                        ctx.lineTo(x0 + h, H - a);
+                        ctx.arc(x0 - a, H - a, a + h, 0, Math.PI / 2, false);
                     }
+                    ctx.stroke();
                 }
             }
+        }
 
-            Rectangle {
-                id: panel
-                x: sheet.attached
-                    ? (sheet.atLeft ? 0 : sheet.curve)
-                    : (sheet.atLeft ? sheet.gap : 0)
-                y: sheet.gap
-                width: sheet.panelWidth
-                height: parent.height - 2 * sheet.gap
-                radius: sheet.attached ? 0 : IslandStyle.drawerRadius
-                color: sheet.attached || IslandStyle.cut ? "transparent" : DrawerTheme.paneTop
+        Rectangle {
+            id: panel
+            x: sheet.attached
+                ? (sheet.atLeft ? 0 : sheet.curve)
+                : (sheet.atLeft ? sheet.gap : 0)
+            y: sheet.gap
+            width: sheet.panelWidth
+            height: parent.height - 2 * sheet.gap
+            radius: sheet.attached ? 0 : IslandStyle.drawerRadius
+            color: sheet.attached || IslandStyle.cut ? "transparent" : DrawerTheme.paneTop
 
-                // Floating: its edge, the even rim in glass, the ink
-                // outline in cartoon.
-                PaneEdge {
-                    visible: !sheet.attached && !IslandStyle.cut
-                    radius: panel.radius
-                }
-                CutPane {
-                    visible: !sheet.attached && IslandStyle.cut
-                    radius: IslandStyle.drawerRadius
-                    fillColor: DrawerTheme.paneTop
-                    strokeWidth: DrawerTheme.edgeWidth(1)
-                    strokeColor: DrawerTheme.edgeColour(DrawerTheme.paneRim)
-                }
+            // Floating: its edge, the even rim in glass, the ink
+            // outline in cartoon.
+            PaneEdge {
+                visible: !sheet.attached && !IslandStyle.cut
+                radius: panel.radius
+            }
+            CutPane {
+                visible: !sheet.attached && IslandStyle.cut
+                radius: IslandStyle.drawerRadius
+                fillColor: DrawerTheme.paneTop
+                strokeWidth: DrawerTheme.edgeWidth(1)
+                strokeColor: DrawerTheme.edgeColour(DrawerTheme.paneRim)
+            }
 
-                Item {
-                    id: body
-                    anchors.fill: parent
-                    anchors.topMargin: 8
-                }
+            Item {
+                id: body
+                anchors.fill: parent
+                anchors.topMargin: 8
             }
         }
     }
@@ -213,7 +204,7 @@ PanelWindow {
         id: barCorner
         readonly property bool cut: IslandStyle.cut
         onCutChanged: requestPaint()
-        visible: !sheet.attached && IslandStyle.cornerFill.a > 0
+        visible: IslandStyle.cornerFill.a > 0
         readonly property real r: IslandStyle.cornerRadius
         readonly property color fill: IslandStyle.cornerFill
         readonly property real ink: ShellTheme.outline
