@@ -108,6 +108,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("bash ~/.config/hypr/scripts/restore-mic-port.sh")
     -- Clipboard history
     hl.exec_cmd("wl-paste --watch cliphist store")
+    -- The user's music player, with no window, when music.json says how.
+    hl.exec_cmd("python3 ~/.config/hypr/scripts/music.py start")
     -- The file manager's service, for other applications' "Open
     -- location" and a window at once on Super+E: Nautilus, or Nemo when it
     -- is the default for folders; nothing for another file manager. Nemo

@@ -1946,7 +1946,9 @@ ShellRoot {
                 // one-line rows, not a notification list -- 210 is the
                 // longest of them ("Close window" plus its glyph) plus
                 // the room "SIGTERM" needs at the other end.
-                fixedDrawerWidth: 210
+                // The music player's is wider: a cover, a title and the
+                // transport (LauncherActions.qml).
+                fixedDrawerWidth: LauncherActionsState.music ? 260 : 210
                 // FLAT, where every other pane in this bar is a vertical
                 // gradient: this one holds three lines of bare text, not
                 // a stack of cards, and a ramp behind them is a light

@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell.Services.Mpris
 import "../theme"
 import "../services"
 
@@ -26,18 +25,8 @@ import "../services"
 Item {
     id: root
 
-    property var player: {
-        // Demo mode plays its own track: yours stays out of screenshots.
-        if (DemoState.active) return DemoState.player;
-        const ps = Mpris.players.values;
-        // playerctld itself shows up as an MPRIS player (it's a proxy
-        // for "whichever real player is active") but has no metadata of
-        // its own -- same blacklist swaync/config.json already applies
-        // to its mpris widget.
-        const real = ps.filter(p => p.dbusName.indexOf("playerctld") === -1);
-        for (let i = 0; i < real.length; i++) if (real[i].isPlaying) return real[i];
-        return real.length > 0 ? real[0] : null;
-    }
+    // What plays, or the user's own player (services/MusicState.qml).
+    property var player: MusicState.player
     readonly property bool active: root.player !== null
     readonly property bool playing: root.player !== null && root.player.isPlaying
     readonly property string titleText: root.player
@@ -567,6 +556,12 @@ Item {
     MouseArea {
         cursorShape: Qt.PointingHandCursor
         anchors.fill: parent
-        onClicked: if (root.player) root.player.togglePlaying()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        // Right: the player's own window, back from the background too.
+        onClicked: (mouse) => {
+            if (!root.player) return;
+            if (mouse.button === Qt.LeftButton) root.player.togglePlaying();
+            else MusicState.raise();
+        }
     }
 }

@@ -9,7 +9,7 @@ Each block chooses the ink with better contrast against its wallpaper; any dark 
 |---|---|
 | Left | The [clock](clock-agenda.md), then the [metrics](metrics.md): CPU, temperature, fan, memory, power draw. [Programme](programme.md) sits right of the clock when it's installed |
 | Centre | The [island](island.md): the active window, the workspaces and what's playing |
-| Launchers | The [open apps](launchers.md) |
+| Launchers | The [open apps](launchers.md) and your [music player](music.md) |
 | Right | A [controller](../tools/manette.md) when one is connected, HDR, [audio](mixer.md) output and input, network rate, [Balise](balise.md), power profile, [battery](power.md), [notifications](notifications.md) |
 
 Hold `Super` and the [key sheet](key-sheet.md) opens under the island. [Veille](veille.md) appears there late at night.

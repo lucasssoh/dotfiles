@@ -11,6 +11,7 @@ config/hyprland/hypr/bar-gap
 config/hyprland/hypr/*.json.old
 config/hyprland/hypr/hdr-state.json
 config/hyprland/hypr/private.lua
+config/hyprland/hypr/music.json
 config/wezterm/local.lua
 config/hyprland/.claude/
 config/hyprland/orbit-vendor/target/

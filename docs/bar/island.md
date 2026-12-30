@@ -6,7 +6,7 @@ The middle of the bar: the active window, the workspaces and what's playing.
 |---|---|
 | Active window | The app's name and the window's title |
 | Workspaces | A mark for each one. Click a mark to go there. Empty workspaces are hollow |
-| Music | The track and its spectrum. Click to play or pause |
+| Music | The track and its spectrum. Click to play or pause, right-click to open the [player](music.md) |
 
 The island also opens [Veille](veille.md), the [key sheet](key-sheet.md) and [Programme](programme.md)'s reminders.
 

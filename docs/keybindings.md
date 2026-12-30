@@ -22,6 +22,7 @@ Hold `Super` and the bar shows the bindings on a keyboard. Add `Shift` for the s
 | `Super + F` | Liseuse: picks up the book being read, or opens the library to search one. Press `F1` inside a book for its manual |
 | `Super + V` | Clipboard history |
 | `Super + A` | [Agenda](bar/clock-agenda.md): add or delete an event |
+| `Super + M` | Your [music player](bar/music.md): shows it, or puts it away |
 | `Super + D` | Programme's drawer, with the [Programme](bar/programme.md) |
 | `Super + Shift + D` | Programme's quick add: an exam, a hand-in, a task or a busy slot in one line |
 
@@ -93,7 +94,7 @@ Mute, mic mute and the playback keys also work while the screen is locked.
 | Volume up / down | 5 % steps, up to 100 % |
 | Mute / mic mute | Mutes, or unmutes |
 | Brightness up / down | Never down to 0 |
-| Play / pause, previous, next | The player in the bar's island |
+| Play / pause, previous, next | What's playing, or your [music player](bar/music.md) |
 
 ## Touchpad
 

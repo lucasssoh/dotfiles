@@ -77,7 +77,7 @@ Singleton {
         { pattern: /heroic/i, label: "Heroic", image: "../assets/heroic.svg", yOffset: -1, process: "heroic", desktop: "com.heroicgameslauncher.hgl" },
         { pattern: /discord/i, label: "Discord", icon: "", process: "Discord", desktop: "discord" },
         { pattern: /vesktop/i, label: "Vesktop", icon: "", process: "vesktop", desktop: "dev.vencord.Vesktop" }
-    ]
+    ].concat(MusicState.app ? [MusicState.app] : [])   // the user's music player, whichever it is
 
     function chipFor(k, address, pid, windowCount) {
         const a = root.knownApps[k];
@@ -89,6 +89,7 @@ Singleton {
             address: address,
             pid: pid,
             windowCount: windowCount,
+            music: a.music === true,
             // No window, but the process is still there: the app hid
             // itself on close (see the background section below).
             hidden: windowCount === 0
@@ -164,8 +165,9 @@ Singleton {
     // to the running process instead of starting a second one.
     //
     // `background` maps an app's label to the pid last seen behind its
-    // window. Filled when an app's last window goes away, and once at
-    // startup from `pgrep` (an app already hidden when the bar starts has
+    // window (a label, not an index: the music player can change the list).
+    // Filled when an app's last window goes away, and from `pgrep` at
+    // startup and when the list changes (an app already hidden then has
     // no window to have been seen through). Kept honest by a /proc
     // check that runs only while it holds something.
     property var background: ({})
@@ -221,8 +223,27 @@ Singleton {
         }
     }
 
+    onKnownAppsChanged: root.scan()
+    // The music player started with no window after the bar, as at login:
+    // no window to see it through, but it has announced itself.
+    Connections {
+        target: MusicState
+        function onOwnChanged() { if (MusicState.own) root.scan(); }
+    }
+    function scan() {
+        if (backgroundScan.running) root._scanAgain = true;
+        else backgroundScan.running = true;
+    }
+    property bool _scanAgain: false
+
     Process {
+        id: backgroundScan
         running: true
+        onExited: {
+            if (!root._scanAgain) return;
+            root._scanAgain = false;
+            backgroundScan.running = true;
+        }
         command: ["sh", "-c", "for n; do p=$(pgrep -o -x \"$n\") && echo \"$n $p\"; done; true", "sh"]
             .concat(root.knownApps.map(a => a.process).filter(p => p))
         stdout: StdioCollector {
@@ -277,8 +298,8 @@ Singleton {
             && t.lastIpcObject.class && app.pattern.test(t.lastIpcObject.class)) || null : null;
     }
 
-    // An app's window in front, wherever it was: on another workspace, on a
-    // special one, or closed with the app
+    // An app's window in front, wherever it was: on another workspace, set
+    // aside on a special one (MusicState.toggle), or closed with the app
     // still running, in which case launching it again brings it back.
     function open(label) {
         const w = root.windowOf(label);
@@ -334,6 +355,7 @@ Singleton {
     property int pid: 0
     property int windowCount: 0
     property bool hidden: false
+    property bool music: false
 
     // Set once SIGTERM has been sent, cleared on close. Drives the
     // "Force quit" row: an app that took the signal disappears from
@@ -374,6 +396,7 @@ Singleton {
         root.pid = app.pid;
         root.windowCount = app.windowCount;
         root.hidden = app.hidden;
+        root.music = app.music;
         root.quitSent = false;
         root.forceOffered = false;
         forceTimer.stop();
@@ -408,6 +431,11 @@ Singleton {
 
     function openWindow() {
         root.open(root.label);
+        root.close();
+    }
+
+    function runAction(action) {
+        root.exec(["sh", "-c", action.command]);
         root.close();
     }
 

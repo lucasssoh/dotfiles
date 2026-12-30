@@ -41,7 +41,7 @@ export default defineConfig({
           label: 'The bar',
           items: [
             { label: 'Overview', slug: 'docs/bar' },
-            'docs/bar/clock-agenda', 'docs/bar/metrics', 'docs/bar/island', 'docs/bar/launchers',
+            'docs/bar/clock-agenda', 'docs/bar/metrics', 'docs/bar/island', 'docs/bar/launchers', 'docs/bar/music',
             'docs/bar/balise', 'docs/bar/mixer', 'docs/bar/power', 'docs/bar/notifications',
             'docs/bar/indicators', 'docs/bar/key-sheet', 'docs/bar/veille', 'docs/bar/programme',
           ],

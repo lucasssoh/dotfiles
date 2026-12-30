@@ -114,6 +114,10 @@ bind(mod .. "+SHIFT+ W", hl.dsp.exec_cmd("$HOME/.config/hypr/scripts/shell-theme
 -- the bar's calendar drawer shows it and rings its reminders.
 bind(mod .. "+ A",       hl.dsp.exec_cmd("~/.config/hypr/scripts/agenda.py"), { description = "Agenda" })
 
+-- Music: the user's player, shown or put away. The bar knows which one
+-- (quickshell/bar/services/MusicState.qml); the first press asks.
+bind(mod .. "+ M",       hl.dsp.exec_cmd("qs -c bar ipc call music toggle"), { description = "Music" })
+
 -- Programme: the study agenda's drawer, under its place in the bar.
 bind(mod .. "+ D",       hl.dsp.exec_cmd("qs -c bar ipc call bar toggleProgramme"), { description = "Programme" })
 -- Quick add: one line in fuzzel ("examen L&MC 18/12"), shown as understood
@@ -348,9 +352,11 @@ bind("+ XF86AudioMicMute",      hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_S
 bind("+ XF86MonBrightnessUp",   hl.dsp.exec_cmd("bash ~/.config/hypr/scripts/brightness.sh up"),   { repeating = true })
 bind("+ XF86MonBrightnessDown", hl.dsp.exec_cmd("bash ~/.config/hypr/scripts/brightness.sh down"), { repeating = true })
 
-bind("+ XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-bind("+ XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
-bind("+ XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),        { locked = true })
+-- Through the bar, which picks the player: what plays, else the user's own
+-- (MusicState.qml). playerctl when there is no bar to answer.
+bind("+ XF86AudioPlay",  hl.dsp.exec_cmd("qs -c bar ipc call music playPause || playerctl play-pause"), { locked = true })
+bind("+ XF86AudioPrev",  hl.dsp.exec_cmd("qs -c bar ipc call music previous || playerctl previous"),    { locked = true })
+bind("+ XF86AudioNext",  hl.dsp.exec_cmd("qs -c bar ipc call music next || playerctl next"),            { locked = true })
 
 -- ============================================================
 -- HELP

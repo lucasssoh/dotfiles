@@ -4,6 +4,16 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 
 ## Unreleased
 
+### Added
+
+- **Music player:** `Super + M` shows your music player, or puts it away. The first time, choose it in a list: Spotify or any other.
+- **Bar, launchers:** your music player has a chip. Its drawer shows the track, with previous, play and next.
+- **Bar, centre island:** right-click the music to open its player.
+
+### Changed
+
+- **Playback keys:** they drive what's playing, then your music player when nothing is. With no player open, Play starts yours.
+
 ### Fixed
 
 - **Bar, launchers:** Focus window and Close window work again.
