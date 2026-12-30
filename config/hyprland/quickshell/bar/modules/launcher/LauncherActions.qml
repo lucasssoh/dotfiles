@@ -266,17 +266,9 @@ Item {
         // No window to focus or close while the app runs in the
         // background: Open brings one back in their place.
         ActionRow {
-            visible: LauncherActionsState.hidden
             glyph: "\uE916"   // mgc aiming_2 (focus)
-            label: "Open window"
-            onActivated: LauncherActionsState.resumeWindow()
-        }
-
-        ActionRow {
-            visible: !LauncherActionsState.hidden
-            glyph: "\uE916"   // mgc aiming_2 (focus)
-            label: "Focus window"
-            onActivated: LauncherActionsState.focusWindow()
+            label: LauncherActionsState.hidden ? "Open window" : "Focus window"
+            onActivated: LauncherActionsState.openWindow()
         }
 
         ActionRow {

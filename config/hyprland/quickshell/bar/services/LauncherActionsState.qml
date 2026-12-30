@@ -82,7 +82,6 @@ Singleton {
     function chipFor(k, address, pid, windowCount) {
         const a = root.knownApps[k];
         return {
-            app: k,
             label: a.label,
             icon: a.icon || "",
             image: a.image ? Qt.resolvedUrl(a.image).toString() : "",
@@ -144,10 +143,11 @@ Singleton {
     readonly property var matches: {
         const out = root.windowed.slice();
         const shown = {};
-        for (let i = 0; i < out.length; i++) shown[out[i].app] = true;
+        for (let i = 0; i < out.length; i++) shown[out[i].label] = true;
         for (let k = 0; k < root.knownApps.length; k++) {
-            const pid = root.background[k];
-            if (pid && !shown[k]) out.push(root.chipFor(k, "", pid, 0));
+            const label = root.knownApps[k].label;
+            const pid = root.background[label];
+            if (pid && !shown[label]) out.push(root.chipFor(k, "", pid, 0));
         }
         return out;
     }
@@ -159,14 +159,14 @@ Singleton {
     // Asked for: Discord on SUPER+Q leaves the screen but keeps running
     // (see the header), and its chip used to leave with the window. It
     // now stays, dimmed, for as long as the process is alive, and a click
-    // brings the window back. Launching the app again is how all five
+    // brings the window back. Launching the app again is how they
     // reopen a hidden window: their single-instance lock hands the launch
     // to the running process instead of starting a second one.
     //
-    // `background` maps a knownApps index to the pid last seen behind
-    // its window. Filled when an app's last window goes away, and once
-    // at startup from `pgrep` (an app already hidden when the bar starts
-    // has no window to have been seen through). Kept honest by a /proc
+    // `background` maps an app's label to the pid last seen behind its
+    // window. Filled when an app's last window goes away, and once at
+    // startup from `pgrep` (an app already hidden when the bar starts has
+    // no window to have been seen through). Kept honest by a /proc
     // check that runs only while it holds something.
     property var background: ({})
     property var _lastWindowed: ({})
@@ -174,7 +174,7 @@ Singleton {
     onWindowedChanged: {
         const now = {};
         for (let i = 0; i < root.windowed.length; i++)
-            now[root.windowed[i].app] = root.windowed[i].pid;
+            now[root.windowed[i].label] = root.windowed[i].pid;
         const next = Object.assign({}, root.background);
         for (const k in root._lastWindowed) {
             if (now[k] === undefined && root._lastWindowed[k] > 0)
@@ -182,6 +182,10 @@ Singleton {
         }
         for (const k in now) delete next[k];
         root._lastWindowed = now;
+        if (root._opening !== "" && now[root._opening] !== undefined) {
+            root._opening = "";
+            openingGivesUp.stop();
+        }
         root.background = next;
     }
 
@@ -220,7 +224,7 @@ Singleton {
     Process {
         running: true
         command: ["sh", "-c", "for n; do p=$(pgrep -o -x \"$n\") && echo \"$n $p\"; done; true", "sh"]
-            .concat(root.knownApps.map(a => a.process))
+            .concat(root.knownApps.map(a => a.process).filter(p => p))
         stdout: StdioCollector {
             onStreamFinished: {
                 const next = Object.assign({}, root.background);
@@ -228,23 +232,86 @@ Singleton {
                 for (let i = 0; i < lines.length; i++) {
                     const parts = lines[i].split(" ");
                     if (parts.length !== 2) continue;
-                    const k = root.knownApps.findIndex(a => a.process === parts[0]);
-                    if (k !== -1 && root._lastWindowed[k] === undefined)
-                        next[k] = Number(parts[1]);
+                    const a = root.knownApps.find(x => x.process === parts[0]);
+                    if (a && root._lastWindowed[a.label] === undefined)
+                        next[a.label] = Number(parts[1]);
                 }
                 root.background = next;
             }
         }
     }
 
-    // Same launch the app menu would do, so a Flatpak install reopens
-    // through its own wrapper.
-    function resume(label) {
-        const a = root.knownApps.find(x => x.label === label);
-        if (!a) return;
-        const entry = DesktopEntries.heuristicLookup(a.desktop);
-        if (entry) entry.execute();
-        else Quickshell.execDetached([a.process.toLowerCase()]);
+    // ---------------------------------------------------------------
+    // bringing an app's window up
+    // ---------------------------------------------------------------
+
+    // Hyprland matches an address only with its 0x, which Quickshell's
+    // `address` leaves out: without it, focus answers "window not found"
+    // and close "ok", and neither does anything.
+    function selector(address) { return "address:0x" + String(address).replace(/^0x/, ""); }
+
+    function dispatch(call) { Quickshell.execDetached(["hyprctl", "dispatch", call]); }
+
+    // ~/.local/bin is not on the PATH Hyprland starts the bar with, and an
+    // app installed there names its command bare in its desktop entry.
+    // Through env: execDetached looks its program up on the bar's own PATH,
+    // whatever `environment` it is given.
+    function exec(command, dir) {
+        Quickshell.execDetached({
+            command: ["env", "PATH=" + Quickshell.env("HOME") + "/.local/bin:" + Quickshell.env("PATH")].concat(command),
+            workingDirectory: dir || Quickshell.env("HOME")
+        });
+    }
+
+    // Same command as the app menu's, so a Flatpak install goes through
+    // its own wrapper.
+    function launch(app) {
+        const entry = DesktopEntries.heuristicLookup(app.desktop);
+        if (entry) root.exec(entry.command, entry.workingDirectory);
+        else if (app.process) root.exec([app.process.toLowerCase()]);
+    }
+
+    function windowOf(label) {
+        const app = root.knownApps.find(a => a.label === label);
+        return app ? Hyprland.toplevels.values.find(t => t.address !== "" && t.lastIpcObject
+            && t.lastIpcObject.class && app.pattern.test(t.lastIpcObject.class)) || null : null;
+    }
+
+    // An app's window in front, wherever it was: on another workspace, on a
+    // special one, or closed with the app
+    // still running, in which case launching it again brings it back.
+    function open(label) {
+        const w = root.windowOf(label);
+        if (w) {
+            const at = w.lastIpcObject.workspace;
+            const here = Hyprland.focusedWorkspace;
+            if (at && at.name.startsWith("special:") && here)
+                root.dispatch("hl.dsp.window.move({ workspace = '" + here.id
+                    + "', window = '" + root.selector(w.address) + "' })");
+            else
+                root.dispatch("hl.dsp.focus({ window = '" + root.selector(w.address) + "' })");
+            return;
+        }
+        const app = root.knownApps.find(a => a.label === label);
+        if (!app) return;
+        root._opening = label;
+        openingGivesUp.restart();
+        root.launch(app);
+    }
+
+    // The app whose window is awaited. One that never comes says so: a
+    // click that does nothing at all left no way to tell.
+    property string _opening: ""
+    Timer {
+        id: openingGivesUp
+        interval: 10000
+        onTriggered: {
+            const label = root._opening;
+            root._opening = "";
+            if (label !== "" && !root.windowOf(label))
+                Quickshell.execDetached(["notify-send", "-a", label, label + " didn't open",
+                    "Quit it from the bar, then start it again."]);
+        }
     }
 
     // ---------------------------------------------------------------
@@ -339,22 +406,14 @@ Singleton {
     // quoted in Launchers.qml). `hl.dsp.window.close` is the same call
     // keybinds.lua's SUPER+Q makes.
 
-    function focusWindow() {
-        if (root.address === "") return;
-        Quickshell.execDetached(["hyprctl", "dispatch",
-            "hl.dsp.focus({ window = 'address:" + root.address + "' })"]);
-        root.close();
-    }
-
-    function resumeWindow() {
-        root.resume(root.label);
+    function openWindow() {
+        root.open(root.label);
         root.close();
     }
 
     function closeWindow() {
         if (root.address === "") return;
-        Quickshell.execDetached(["hyprctl", "dispatch",
-            "hl.dsp.window.close({ window = 'address:" + root.address + "' })"]);
+        root.dispatch("hl.dsp.window.close({ window = '" + root.selector(root.address) + "' })");
         root.close();
     }
 

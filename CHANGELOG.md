@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). Major releases also get a code name, minor ones their date; patch releases have neither. On the stable channel, `cc-pkg-mng upgrade` moves you from one release to the next.
 
+## Unreleased
+
+### Fixed
+
+- **Bar, launchers:** Focus window and Close window work again.
+- **Bar, launchers:** Open window also brings back an app installed in `~/.local/bin`, and a notification tells you when an app doesn't open.
+
 ## 3.8.0 (December 24 2026)
 
 ### Changed
